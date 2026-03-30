@@ -1,0 +1,1048 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nanobot 源码逐段批注整合报告</title>
+  <style>
+
+:root {
+  --bg: #f6f8fc;
+  --bg-soft: #eef3fb;
+  --panel: rgba(255, 255, 255, 0.92);
+  --panel-2: #ffffff;
+  --text: #172033;
+  --muted: #5f6b85;
+  --line: #dbe3f0;
+  --line-strong: #c7d3e6;
+  --accent: #2f6fed;
+  --accent-2: #6d5efc;
+  --accent-soft: #eef4ff;
+  --code-bg: #f7f9fc;
+  --code-border: #d9e3f2;
+  --code-inline: #eef4ff;
+  --shadow: 0 10px 30px rgba(24, 39, 75, 0.08);
+  --shadow-soft: 0 4px 16px rgba(24, 39, 75, 0.06);
+  --max: 1440px;
+  --radius: 22px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(1000px 420px at 0% 0%, rgba(47,111,237,.10), transparent 50%),
+    radial-gradient(900px 360px at 100% 0%, rgba(109,94,252,.08), transparent 45%),
+    linear-gradient(180deg, #f8faff 0%, #f4f7fc 100%);
+  line-height: 1.78;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.shell { max-width: var(--max); margin: 0 auto; padding: 30px; }
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 38px 40px;
+  border: 1px solid rgba(219, 227, 240, .95);
+  border-radius: 30px;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.98), rgba(248,251,255,.92)),
+    linear-gradient(180deg, #fff, #f8fbff);
+  box-shadow: var(--shadow);
+}
+.hero::after{
+  content:"";
+  position:absolute;
+  inset:auto -120px -140px auto;
+  width:320px;
+  height:320px;
+  background: radial-gradient(circle, rgba(47,111,237,.11), transparent 68%);
+  pointer-events:none;
+}
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: clamp(30px, 4vw, 46px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 960px;
+  font-size: 16px;
+}
+.pillbar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.pill {
+  border: 1px solid #d8e4fb;
+  background: #f4f8ff;
+  color: #3159b8;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 22px;
+}
+.stat-card {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(255,255,255,.82);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+}
+.stat-label { color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+.stat-value { font-size: 15px; font-weight: 700; color: var(--text); }
+
+.layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 26px;
+  align-items: start;
+}
+.sidebar {
+  position: sticky;
+  top: 18px;
+  padding: 20px;
+  border-radius: var(--radius);
+  background: rgba(255,255,255,.90);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+  max-height: calc(100vh - 36px);
+  overflow: auto;
+  backdrop-filter: blur(8px);
+}
+.sidebar h2 {
+  margin: 0 0 14px;
+  font-size: 15px;
+  letter-spacing: .01em;
+}
+.toc-item {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.toc-item:hover {
+  background: #f3f7ff;
+  color: var(--text);
+  text-decoration: none;
+  transform: translateX(1px);
+}
+.toc-item.active {
+  background: #edf4ff;
+  color: #194fb8;
+  font-weight: 700;
+}
+.toc-item.l1 { font-weight: 700; color: var(--text); margin-top: 8px; }
+.toc-item.l2 { padding-left: 16px; }
+.toc-item.l3 { padding-left: 28px; font-size: 13px; }
+
+.main {
+  min-width: 0;
+  padding: 34px 38px;
+  border-radius: 26px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.main h1:first-child { display: none; }
+.main h1, .main h2, .main h3, .main h4 {
+  line-height: 1.24;
+  scroll-margin-top: 24px;
+  letter-spacing: -0.015em;
+}
+.main h1 { font-size: 36px; margin: 28px 0 14px; }
+.main h2 {
+  font-size: 27px;
+  margin: 38px 0 16px;
+  padding-top: 10px;
+  border-top: 1px solid #e8eef8;
+}
+.main h3 { font-size: 21px; margin: 28px 0 12px; }
+.main h4 { font-size: 17px; margin: 18px 0 10px; }
+.main p, .main li { color: #24304a; }
+.main strong { color: #15203a; }
+.main blockquote {
+  margin: 18px 0;
+  padding: 16px 18px;
+  border-left: 4px solid var(--accent-2);
+  background: #f7f4ff;
+  color: #30224d;
+  border-radius: 0 14px 14px 0;
+}
+.main hr {
+  border: none;
+  height: 1px;
+  background: #e7edf8;
+  margin: 30px 0;
+}
+.main ul, .main ol { padding-left: 24px; }
+.main li + li { margin-top: 6px; }
+.main code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  background: var(--code-inline);
+  color: #284a96;
+  border: 1px solid #dbe7ff;
+  padding: .16em .44em;
+  border-radius: 8px;
+  font-size: .92em;
+  word-break: break-word;
+}
+
+.code-block {
+  position: relative;
+  margin: 18px 0 24px;
+  background: linear-gradient(180deg, #fbfcfe, #f7f9fc);
+  border: 1px solid var(--code-border);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(31, 58, 126, 0.05);
+}
+.code-block::before {
+  content:"";
+  display:block;
+  height: 46px;
+  background: linear-gradient(180deg, #ffffff, #f7f9fd);
+  border-bottom: 1px solid #e5ebf5;
+}
+.code-lang {
+  position: absolute;
+  top: 11px;
+  left: 14px;
+  font-size: 12px;
+  color: #36528e;
+  background: #edf3ff;
+  border: 1px solid #d8e4fb;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.copy-btn {
+  position: absolute;
+  top: 9px;
+  right: 12px;
+  border: 1px solid #d9e3f2;
+  background: #ffffff;
+  color: #355185;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(31, 58, 126, 0.05);
+}
+.copy-btn:hover { background: #f5f8fe; }
+.copy-btn.copied {
+  color: #1e6a3a;
+  border-color: #bde0c8;
+  background: #f2fcf5;
+}
+.code-block pre {
+  margin: 0;
+  overflow: auto;
+  padding: 18px 22px 22px;
+  background: transparent;
+}
+.code-block code {
+  background: transparent;
+  border: none;
+  color: #25324d;
+  padding: 0;
+  border-radius: 0;
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.72;
+  min-width: max-content;
+  tab-size: 2;
+  -moz-tab-size: 2;
+}
+.code-block pre::-webkit-scrollbar,
+.sidebar::-webkit-scrollbar { height: 10px; width: 10px; }
+.code-block pre::-webkit-scrollbar-thumb,
+.sidebar::-webkit-scrollbar-thumb {
+  background: #cfd9ea;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.code-block pre::-webkit-scrollbar-track,
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 18px 0 24px;
+  font-size: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+th, td {
+  border-bottom: 1px solid #e6edf8;
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: none; }
+th {
+  background: #f6f9fe;
+  color: #243659;
+  font-weight: 700;
+}
+tbody tr:nth-child(even) { background: #fbfcff; }
+
+.footer {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 24px 4px 0;
+  text-align: center;
+}
+.top-link {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: rgba(255,255,255,.94);
+  border: 1px solid #d8e3f4;
+  color: #23457e;
+  box-shadow: var(--shadow-soft);
+}
+.top-link:hover { text-decoration: none; background: #f7faff; }
+
+@media (max-width: 1100px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: relative; top: 0; max-height: none; }
+}
+@media (max-width: 700px) {
+  .shell { padding: 16px; }
+  .hero, .main, .sidebar { padding: 20px; }
+  .stats { grid-template-columns: 1fr; }
+  .main { padding: 22px 20px; }
+  .hero { padding: 24px 22px; }
+}
+
+  </style>
+</head>
+<body>
+  <div class="shell" id="top">
+    <section class="hero">
+      <h1>Nanobot 源码逐段批注整合报告</h1>
+      <p>把 Nanobot 从“能跑的 Agent 项目”拆成“能理解、能复现、能表达的 Agent runtime”。这份报告基于你前面整理的整合文档，重新包装为适合阅读、展示和汇报的浅色单页 HTML。</p>
+      <div class="pillbar">
+        <span class="pill">Agent Runtime</span>
+        <span class="pill">Linux 复现</span>
+        <span class="pill">源码精读</span>
+        <span class="pill">Agent 岗位表达</span>
+      </div>
+      <div class="stats"><div class="stat-card"><div class="stat-label">核心入口</div><div class="stat-value">AgentLoop / ContextBuilder</div></div><div class="stat-card"><div class="stat-label">主线文件</div><div class="stat-value">loop.py · context.py · memory.py · session</div></div><div class="stat-card"><div class="stat-label">阅读目标</div><div class="stat-value">跑通、理解、可表达</div></div><div class="stat-card"><div class="stat-label">适用场景</div><div class="stat-value">Linux 复现 / Agent 岗位面试</div></div></div>
+    </section>
+
+    <section class="layout">
+      <aside class="sidebar">
+        <h2>目录导航</h2>
+        <a class="toc-item l1" href="#nanobot-源码逐段批注整合文档">Nanobot 源码逐段批注整合文档</a>
+<a class="toc-item l2" href="#0-先给结论nanobot-到底是什么">0. 先给结论：Nanobot 到底是什么</a>
+<a class="toc-item l2" href="#1-你应该怎样读这份源码">1. 你应该怎样读这份源码</a>
+<a class="toc-item l2" href="#2-整体架构图文字版">2. 整体架构图（文字版）</a>
+<a class="toc-item l2" href="#3-looppy-文件级精读">3. `loop.py` 文件级精读</a>
+<a class="toc-item l3" href="#31-构造函数把-runtime-所有关键子系统接起来">3.1 构造函数：把 runtime 所有关键子系统接起来</a>
+<a class="toc-item l3" href="#32-tool-注册定义-agent-的-action-space">3.2 tool 注册：定义 Agent 的 action space</a>
+<a class="toc-item l3" href="#33-mcp-连接把外部工具服务器接入本地动作空间">3.3 MCP 连接：把外部工具服务器接入本地动作空间</a>
+<a class="toc-item l3" href="#34-_set_tool_context把路由信息注入需要感知会话来源的工具">3.4 `_set_tool_context()`：把路由信息注入需要感知会话来源的工具</a>
+<a class="toc-item l3" href="#35-_strip_think-与-_tool_hintprogress-streaming-的前处理">3.5 `_strip_think()` 与 `_tool_hint()`：progress streaming 的前处理</a>
+<a class="toc-item l3" href="#36-_run_agent_loopnanobot-的推理执行闭环">3.6 `_run_agent_loop()`：Nanobot 的推理—执行闭环</a>
+<a class="toc-item l3" href="#37-run主守护循环不是单次请求处理">3.7 `run()`：主守护循环，不是单次请求处理</a>
+<a class="toc-item l3" href="#38-_dispatch外层并发内层串行">3.8 `_dispatch()`：外层并发、内层串行</a>
+<a class="toc-item l3" href="#39-_process_message一次消息处理的完整入口">3.9 `_process_message()`：一次消息处理的完整入口</a>
+<a class="toc-item l3" href="#310-session-持久化为什么要专门保存-turn而不是只保存最终答案">3.10 session 持久化：为什么要专门保存 turn，而不是只保存最终答案</a>
+<a class="toc-item l2" href="#4-contextpy-文件级精读">4. `context.py` 文件级精读</a>
+<a class="toc-item l3" href="#41-contextbuilder__init__上下文层只依赖-workspacememoryskills">4.1 `ContextBuilder.__init__()`：上下文层只依赖 workspace、memory、skills</a>
+<a class="toc-item l3" href="#42-build_system_promptsystem-prompt-不是一段字符串而是多层拼装">4.2 `build_system_prompt()`：system prompt 不是一段字符串，而是多层拼装</a>
+<a class="toc-item l3" href="#43-_get_identity把-runtime-现实条件显式写入-prompt">4.3 `_get_identity()`：把 runtime 现实条件显式写入 prompt</a>
+<a class="toc-item l3" href="#44-_build_runtime_context把-channelchattime-作为不可信元数据注入">4.4 `_build_runtime_context()`：把 channel/chat/time 作为不可信元数据注入</a>
+<a class="toc-item l3" href="#45-_load_bootstrap_filesworkspace-文档即-prompt-扩展层">4.5 `_load_bootstrap_files()`：workspace 文档即 prompt 扩展层</a>
+<a class="toc-item l3" href="#46-build_messages把-runtime-metadata-和-user-content-合并成单个-user-message">4.6 `build_messages()`：把 runtime metadata 和 user content 合并成单个 user message</a>
+<a class="toc-item l3" href="#47-_build_user_content多模态输入通过-data-url-统一封装">4.7 `_build_user_content()`：多模态输入通过 data URL 统一封装</a>
+<a class="toc-item l3" href="#48-add_tool_result-与-add_assistant_messagecontextbuilder-也负责消息规范化">4.8 `add_tool_result()` 与 `add_assistant_message()`：ContextBuilder 也负责消息规范化</a>
+<a class="toc-item l2" href="#5-memorypy长期记忆不是魔法而是另一次受控工具调用">5. `memory.py`：长期记忆不是魔法，而是另一次受控工具调用</a>
+<a class="toc-item l2" href="#6-sessionmanagerpy会话层和记忆层为什么必须分开">6. `session/manager.py`：会话层和记忆层为什么必须分开</a>
+<a class="toc-item l2" href="#7-skillspyskill-机制为什么是目录-按需加载而不是全量-prompt-注入">7. `skills.py`：Skill 机制为什么是“目录 + 按需加载”，而不是全量 prompt 注入</a>
+<a class="toc-item l2" href="#8-把这些文件串起来一次消息从进来到出去到底发生了什么">8. 把这些文件串起来：一次消息从进来到出去，到底发生了什么</a>
+<a class="toc-item l3" href="#第一步消息进入-run">第一步：消息进入 `run()`</a>
+<a class="toc-item l3" href="#第二步进入-_dispatch">第二步：进入 `_dispatch()`</a>
+<a class="toc-item l3" href="#第三步_process_message-建立一次-agent-turn">第三步：`_process_message()` 建立一次 agent turn</a>
+<a class="toc-item l3" href="#第四步contextbuilderbuild_messages-组上下文">第四步：`ContextBuilder.build_messages()` 组上下文</a>
+<a class="toc-item l3" href="#第五步_run_agent_loop-调模型">第五步：`_run_agent_loop()` 调模型</a>
+<a class="toc-item l3" href="#第六步会话持久化">第六步：会话持久化</a>
+<a class="toc-item l3" href="#第七步长期记忆-consolidation">第七步：长期记忆 consolidation</a>
+<a class="toc-item l3" href="#第八步通过-outboundmessage-发回原渠道">第八步：通过 `OutboundMessage` 发回原渠道</a>
+<a class="toc-item l2" href="#9-为什么说-nanobot-是消息总线驱动的-agent-runtime">9. 为什么说 Nanobot 是“消息总线驱动的 Agent runtime”</a>
+<a class="toc-item l3" href="#91-事件层">9.1 事件层</a>
+<a class="toc-item l3" href="#92-推理执行层">9.2 推理执行层</a>
+<a class="toc-item l3" href="#93-状态与长期运行层">9.3 状态与长期运行层</a>
+<a class="toc-item l2" href="#10-你复现和精读时最应该做的-8-个小实验">10. 你复现和精读时，最应该做的 8 个小实验</a>
+<a class="toc-item l3" href="#实验-1验证-workspace-沙箱">实验 1：验证 workspace 沙箱</a>
+<a class="toc-item l3" href="#实验-2观察-tool-loop-轨迹">实验 2：观察 tool loop 轨迹</a>
+<a class="toc-item l3" href="#实验-3故意让-provider-返回错误">实验 3：故意让 provider 返回错误</a>
+<a class="toc-item l3" href="#实验-4手改-agentsmd-usermd">实验 4：手改 `AGENTS.md` / `USER.md`</a>
+<a class="toc-item l3" href="#实验-5加一个自定义-skill">实验 5：加一个自定义 skill</a>
+<a class="toc-item l3" href="#实验-6观察-session-与-memory-的分层">实验 6：观察 session 与 memory 的分层</a>
+<a class="toc-item l3" href="#实验-7接一个-mcp-server">实验 7：接一个 MCP server</a>
+<a class="toc-item l3" href="#实验-8heartbeat-常驻">实验 8：heartbeat 常驻</a>
+<a class="toc-item l2" href="#11-面向-agent-应用岗位你应该怎样讲这套源码">11. 面向 Agent 应用岗位，你应该怎样讲这套源码</a>
+<a class="toc-item l3" href="#111-一句话版本">11.1 一句话版本</a>
+<a class="toc-item l3" href="#112-两分钟版本">11.2 两分钟版本</a>
+<a class="toc-item l3" href="#113-面试官可能追问的问题">11.3 面试官可能追问的问题</a>
+<a class="toc-item l2" href="#12-做安全研究时你会从哪几个点切进去">12. 做安全研究时，你会从哪几个点切进去</a>
+<a class="toc-item l3" href="#121-prompt-bootstrap-注入面">12.1 Prompt / bootstrap 注入面</a>
+<a class="toc-item l3" href="#122-memory-poisoning-面">12.2 Memory poisoning 面</a>
+<a class="toc-item l3" href="#123-tool-abuse-面">12.3 Tool abuse 面</a>
+<a class="toc-item l3" href="#124-mcp-trust-boundary">12.4 MCP trust boundary</a>
+<a class="toc-item l3" href="#125-channel-allowfrom">12.5 Channel allowFrom</a>
+<a class="toc-item l2" href="#13-这份源码你现在应该怎么继续往下读">13. 这份源码你现在应该怎么继续往下读</a>
+<a class="toc-item l2" href="#14-最终总结">14. 最终总结</a>
+<a class="toc-item l2" href="#参考来源">参考来源</a>
+      </aside>
+      <main class="main">
+        <h1 id="nanobot-源码逐段批注整合文档">Nanobot 源码逐段批注整合文档</h1>
+<blockquote>
+<p>版本基准：基于 <code>HKUDS/nanobot</code> 当前主分支公开仓库结构与源码页面整理，重点覆盖 <code>nanobot/agent/loop.py</code>、<code>nanobot/agent/context.py</code>，并把 <code>memory.py</code>、<code>session/manager.py</code>、<code>skills.py</code>、README 中的运行时说明一起串成一条完整主执行流。README 当前把 <code>loop.py</code> 标为 “Agent loop (LLM ↔ tool execution)”、<code>context.py</code> 标为 “Prompt builder”、<code>memory.py</code> 标为 “Persistent memory”、<code>skills.py</code> 标为 “Skills loader”、<code>subagent.py</code> 标为 “Background task execution”，这也正是本文档的组织主线。<br />
+参考：README 项目结构、Heartbeat、Linux Service、MCP/Security 配置说明，以及主分支源码页面。(<a href="https://github.com/HKUDS/nanobot" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+</blockquote>
+<hr />
+<h2 id="0-先给结论nanobot-到底是什么">0. 先给结论：Nanobot 到底是什么</h2>
+<p>从源码视角看，Nanobot 不是“聊天机器人外壳”，而是一个轻量 Agent runtime：</p>
+<ol>
+<li><strong>总线层</strong>接收外部消息。</li>
+<li><strong>会话层</strong>拿到某个 <code>session_key</code> 对应的历史。</li>
+<li><strong>上下文层</strong>把 identity、bootstrap 文件、memory、skills、runtime metadata、用户消息拼成一次 LLM 调用输入。</li>
+<li><strong>主循环层</strong>调用 provider，如果模型返回 tool call，就执行工具并把结果继续喂回模型。</li>
+<li><strong>持久化层</strong>把 user / assistant / tool 轨迹追加到 session。</li>
+<li><strong>记忆层</strong>把会话增量压缩进 <code>MEMORY.md</code> 与 <code>HISTORY.md</code>。</li>
+<li><strong>调度层</strong>通过 heartbeat / cron / channel 把它从“被动回复”变成“可长期运行”的 agent。</li>
+</ol>
+<p>这条链路和 README 对项目核心目录的定义完全一致：<code>agent</code>、<code>bus</code>、<code>channels</code>、<code>session</code>、<code>cron</code>、<code>heartbeat</code>、<code>providers</code> 各司其职。(<a href="https://github.com/HKUDS/nanobot" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<hr />
+<h2 id="1-你应该怎样读这份源码">1. 你应该怎样读这份源码</h2>
+<p>最好的阅读顺序不是按目录，而是按一次消息的生命周期：</p>
+<p><code>run()</code> → <code>_dispatch()</code> → <code>_process_message()</code> → <code>Session.get_history()</code> → <code>ContextBuilder.build_messages()</code> → <code>_run_agent_loop()</code> → <code>tools.execute()</code> → <code>_save_turn()</code> → <code>MemoryConsolidator</code> / <code>MemoryStore</code></p>
+<p>这样读的好处是：</p>
+<ul>
+<li>先抓住主执行流，不会在一开始陷入零散工具实现。</li>
+<li>能清楚分辨 <strong>瞬时上下文</strong>、<strong>会话历史</strong>、<strong>长期记忆</strong> 三者的边界。</li>
+<li>很容易把工程设计讲成“runtime pipeline”，适合简历和面试表达。</li>
+</ul>
+<hr />
+<h2 id="2-整体架构图文字版">2. 整体架构图（文字版）</h2>
+<div class="code-block"><div class="code-lang">text</div><pre><code>InboundMessage
+   ↓
+AgentLoop.run()
+   ↓
+_dispatch(msg)
+   ↓
+_process_message(msg)
+   ├─ SessionManager.get_or_create()
+   ├─ Session.get_history()
+   ├─ ContextBuilder.build_messages()
+   ├─ _connect_mcp()   (lazy / retryable)
+   ├─ _set_tool_context(channel, chat_id, message_id)
+   └─ _run_agent_loop(messages)
+         ├─ provider.chat_with_retry()
+         ├─ assistant tool_calls?
+         │    ├─ ToolRegistry.get_definitions()
+         │    ├─ tools.execute(...)
+         │    └─ context.add_tool_result(...)
+         └─ final assistant content
+   ↓
+_save_turn(...)
+   ├─ session.add_message(user)
+   ├─ session.add_message(assistant / tool / tool_result)
+   └─ sessions.save(...)
+   ↓
+MemoryConsolidator / MemoryStore
+   ├─ MEMORY.md
+   └─ HISTORY.md
+   ↓
+OutboundMessage
+</code></pre></div>
+<hr />
+<h2 id="3-looppy-文件级精读">3. <code>loop.py</code> 文件级精读</h2>
+<p>README 直接把 <code>loop.py</code> 定义为 “Agent loop (LLM ↔ tool execution)”，这说明它就是 Nanobot runtime 的心脏。(<a href="https://github.com/HKUDS/nanobot" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p>下面按你希望的粒度拆成若干小节。</p>
+<h3 id="31-构造函数把-runtime-所有关键子系统接起来">3.1 构造函数：把 runtime 所有关键子系统接起来</h3>
+<p><code>AgentLoop.__init__()</code> 里最关键的不是参数多，而是它把所有长期运行 agent 需要的对象一次性组起来：</p>
+<ul>
+<li><code>bus</code>：消息输入输出总线</li>
+<li><code>provider</code>：模型调用抽象</li>
+<li><code>workspace</code>：一切状态与文件的物理根目录</li>
+<li><code>ContextBuilder</code>：system prompt + messages 的组装器</li>
+<li><code>SessionManager</code>：会话历史持久化</li>
+<li><code>ToolRegistry</code>：动作空间</li>
+<li><code>SubagentManager</code>：后台任务/子代理</li>
+<li><code>MemoryConsolidator</code>：把长会话压缩到持久 memory</li>
+<li><code>_mcp_servers / _mcp_stack</code>：外部工具服务器连接</li>
+<li><code>_processing_lock</code>：全局串行化保护</li>
+<li><code>_active_tasks</code>：支持 <code>/stop</code> 等控制面命令</li>
+</ul>
+<p>源码里很值得注意的一点是：<code>MemoryConsolidator</code> 初始化时并不是“自己去找世界”，而是被注入了 <code>build_messages=self.context.build_messages</code> 和 <code>get_tool_definitions=self.tools.get_definitions</code>。这说明作者把 memory consolidation 也看作一次特殊的 agent / LLM 调用流程，而不是单独写一套平行的 prompt 逻辑。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p><strong>设计意图</strong></p>
+<p>这是典型的 runtime composition：主循环自己不直接实现一切，而是装配 bus、context、session、tools、memory、subagent、provider。</p>
+<p><strong>你该记住的面试表达</strong></p>
+<blockquote>
+<p><code>AgentLoop</code> 不是单一函数，而是整个 agent runtime 的 orchestrator。它把消息路由、工具注册、会话状态、长期记忆、MCP 连接和模型调用统一调度起来。</p>
+</blockquote>
+<hr />
+<h3 id="32-tool-注册定义-agent-的-action-space">3.2 tool 注册：定义 Agent 的 action space</h3>
+<p><code>_register_default_tools()</code> 会注册默认内建工具：</p>
+<ul>
+<li>文件读写编辑列目录</li>
+<li>Shell 执行</li>
+<li>Web Search / Web Fetch</li>
+<li>Message 回传工具</li>
+<li>Spawn 子代理工具</li>
+<li>可选 Cron 工具</li>
+</ul>
+<p>而且这里有个非常关键的安全细节：</p>
+<ul>
+<li>如果 <code>restrict_to_workspace=True</code>，会把 <code>allowed_dir</code> 设为当前 workspace。</li>
+<li>读取工具还额外允许访问 <code>BUILTIN_SKILLS_DIR</code>，从而让 agent 在受限文件沙箱内依旧能读取内置 skill 文档。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+</ul>
+<p>这说明作者不是简单“全禁全放”，而是做了一个很工程化的折中：</p>
+<ul>
+<li>默认时 agent 能动系统；</li>
+<li>开沙箱后 agent 只在 workspace 内活动；</li>
+<li>但为了保留 skill 机制，额外给了 builtin skills 只读口子。</li>
+</ul>
+<p>README 的安全部分也和这个实现一致：它明确建议生产环境打开 <code>restrictToWorkspace</code>，并说明这会把 shell、文件读写编辑、list 工具都限制在 workspace 内。(<a href="https://github.com/HKUDS/nanobot" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p><strong>设计意图</strong></p>
+<p><code>ToolRegistry</code> 决定了模型“能做什么”。没有它，agent 只是一个会回复文本的聊天模型；有了它，才有明确 action space。</p>
+<p><strong>易错点</strong></p>
+<p>很多人读 agent 项目时只看 prompt，不看 tool registration。实际上工程里真正决定能力边界的是这里。</p>
+<p><strong>面试怎么讲</strong></p>
+<blockquote>
+<p>Nanobot 的工具能力不是写在 prompt 里的“你可以搜索网页”，而是通过 <code>ToolRegistry</code> 显式注册成可执行动作，这比纯 prompt-based agent 更可控、更可审计。</p>
+</blockquote>
+<hr />
+<h3 id="33-mcp-连接把外部工具服务器接入本地动作空间">3.3 MCP 连接：把外部工具服务器接入本地动作空间</h3>
+<p><code>_connect_mcp()</code> 体现了 Nanobot 近期版本的重要方向：MCP。README 也把 MCP 作为正式能力列出，支持 stdio 和 HTTP 两种接入模式，并允许选择只注册部分工具。(<a href="https://github.com/HKUDS/nanobot" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p>代码层面它做了几件很对的事：</p>
+<ol>
+<li><strong>惰性连接</strong>：只有有配置才连。</li>
+<li><strong>幂等保护</strong>：<code>_mcp_connected</code> / <code>_mcp_connecting</code> 防止重复连接。</li>
+<li><strong>资源托管</strong>：用 <code>AsyncExitStack</code> 持有连接生命周期。</li>
+<li><strong>失败可恢复</strong>：连接失败只打日志并清理栈，后续消息还能重试。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+</ol>
+<p><strong>设计意图</strong></p>
+<p>MCP 工具不是“启动必须成功”的硬依赖，而是可选增强能力。这样 agent 核心 loop 不会因为外部工具服务器短时异常整体瘫痪。</p>
+<p><strong>面试表达</strong></p>
+<blockquote>
+<p>Nanobot 对 MCP 的处理偏向生产工程思路：连接失败不阻塞主 loop，而是记录错误并允许后续消息触发重连，降低单点外部依赖对 agent 可用性的破坏。</p>
+</blockquote>
+<hr />
+<h3 id="34-_set_tool_context把路由信息注入需要感知会话来源的工具">3.4 <code>_set_tool_context()</code>：把路由信息注入需要感知会话来源的工具</h3>
+<p>这段逻辑容易被忽略，但很关键。它会给 <code>message</code>、<code>spawn</code>、<code>cron</code> 这些工具注入当前的 <code>channel</code>、<code>chat_id</code>，其中 <code>message</code> 还会拿到 <code>message_id</code>。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p><strong>为什么重要</strong></p>
+<p>因为工具执行不是纯本地函数调用。像 <code>message</code> 这类工具，本质上是“往哪个聊天线程发回去”的路由操作。没有上下文绑定，模型即使决定“发送消息”，也不知道该发到哪里。</p>
+<p><strong>本质理解</strong></p>
+<p>这里反映出 agent 工具分两类：</p>
+<ul>
+<li><strong>环境无关工具</strong>：读文件、搜网页、执行 shell</li>
+<li><strong>环境相关工具</strong>：回消息、起子代理、建 cron</li>
+</ul>
+<p>后者必须在执行前绑定“当前会话环境”。</p>
+<hr />
+<h3 id="35-_strip_think-与-_tool_hintprogress-streaming-的前处理">3.5 <code>_strip_think()</code> 与 <code>_tool_hint()</code>：progress streaming 的前处理</h3>
+<p><code>_strip_think()</code> 会去掉模型有时夹带的 <code>&lt;think&gt;...&lt;/think&gt;</code> 块；<code>_tool_hint()</code> 会把工具调用压缩成简短提示，例如 <code>web_search(&quot;xxx&quot;)</code> 这种形式，再用于进度流。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p>这两个函数小，但透露出作者很在意“用户看到的中间过程”是否干净：</p>
+<ul>
+<li>不把 provider 的思维块原样泄漏给用户。</li>
+<li>不把复杂 JSON 参数整个刷屏，而是压缩成可读提示。</li>
+</ul>
+<p><strong>工程价值</strong></p>
+<p>progress streaming 不是“有没有都行的 UI 糖”，而是 agent 可观测性的组成部分。尤其工具调用较慢时，用户需要看到 agent 正在做什么。</p>
+<hr />
+<h3 id="36-_run_agent_loopnanobot-的推理执行闭环">3.6 <code>_run_agent_loop()</code>：Nanobot 的推理—执行闭环</h3>
+<p>这是全仓库最该吃透的函数之一。</p>
+<p>它的主逻辑是：</p>
+<ol>
+<li>取当前 <code>messages</code> 作为上下文。</li>
+<li>用 <code>self.tools.get_definitions()</code> 导出工具定义。</li>
+<li>调用 <code>provider.chat_with_retry()</code>。</li>
+<li>如果返回 tool calls：<ul>
+<li>可选触发 progress 回调；</li>
+<li>把 assistant tool_call 消息写入消息链；</li>
+<li>逐个执行 <code>self.tools.execute()</code>；</li>
+<li>把 tool result 再写回消息链；</li>
+<li>继续下一轮。</li>
+</ul>
+</li>
+<li>如果不再有 tool calls：<ul>
+<li>清洗最终文本；</li>
+<li>作为最终回复结束。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+</ul>
+</li>
+</ol>
+<p>源码里还有两个细节很值得你记：</p>
+<ul>
+<li>遇到 <code>finish_reason == &quot;error&quot;</code> 时，不把这类错误回复继续持久化进会话，以避免历史被“错误上下文”污染，造成持续 400 循环。源码注释直接写了这是为了避免 poison context。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+<li>如果达到 <code>max_iterations</code> 还没完成，会返回一个明确的“超过最大工具迭代次数”的提示，而不是无限跑下去。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+</ul>
+<p><strong>设计意图</strong></p>
+<p>这是标准 ReAct / tool-augmented agent loop 的工程实现，但作者明显更偏“可恢复、可中断、可观测、可限制”。</p>
+<p><strong>你最该问自己的问题</strong></p>
+<ul>
+<li>为什么 tool defs 每轮都重新取，而不是只在开始取一次？</li>
+<li>为什么 assistant 的 tool_call 消息也要入链？</li>
+<li>为什么 tool result 必须再回灌模型，而不能只执行不反馈？</li>
+</ul>
+<p><strong>答案要点</strong></p>
+<p>因为 LLM 后续步骤必须看到自己刚刚发起了什么动作、动作返回了什么 observation，才能继续计划下一步。</p>
+<hr />
+<h3 id="37-run主守护循环不是单次请求处理">3.7 <code>run()</code>：主守护循环，不是单次请求处理</h3>
+<p><code>run()</code> 明确写的是“dispatching messages as tasks to stay responsive to /stop”。它会：</p>
+<ul>
+<li>设置 <code>_running = True</code></li>
+<li>启动时连接 MCP</li>
+<li>循环 <code>consume_inbound()</code> 拉消息</li>
+<li>用超时防止永久阻塞</li>
+<li>保持响应 <code>/stop</code> 等控制命令</li>
+</ul>
+<p>这说明 Nanobot 设计成一个<strong>长期运行的 agent service</strong>，而不是“来一条消息就新建一次完整进程”的一次性程序。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p>README 里的 Linux Service 章节也和这个定位一致：推荐把 gateway 作为 <code>systemd --user</code> 服务常驻运行，并给出了 restart、journalctl、auto-start 的配置。(<a href="https://github.com/HKUDS/nanobot" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p><strong>面试表达</strong></p>
+<blockquote>
+<p>Nanobot 不是简单命令行脚本，而是支持 channel/gateway 常驻运行的 agent runtime，因此 <code>run()</code> 的职责是维护消息消费循环和控制面命令，而不是只处理一次请求。</p>
+</blockquote>
+<hr />
+<h3 id="38-_dispatch外层并发内层串行">3.8 <code>_dispatch()</code>：外层并发、内层串行</h3>
+<p>README 没直接展开它，但源码很值得讲。<code>run()</code> 会把处理调度为 task，以便 loop 对 <code>/stop</code> 更敏感；而 <code>_dispatch()</code> 又在“全局锁”下处理消息。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p><strong>这意味着什么</strong></p>
+<ul>
+<li><strong>外层</strong>：Agent 不会因为某条消息慢就完全失去响应。</li>
+<li><strong>内层</strong>：实际的消息处理仍受 <code>_processing_lock</code> 保护，避免并发修改 session、tools、memory 时产生竞态。</li>
+</ul>
+<p>这是一个典型的“对外看并发、对内保持关键区串行”的工程妥协。</p>
+<hr />
+<h3 id="39-_process_message一次消息处理的完整入口">3.9 <code>_process_message()</code>：一次消息处理的完整入口</h3>
+<p>这是你第二个必须读透的函数，因为它把前后的系统拼起来了。</p>
+<p>从源码结构看，它负责：</p>
+<ul>
+<li>解析系统消息来源；</li>
+<li>设定当前 channel/chat 路由；</li>
+<li>取得或创建 session；</li>
+<li>构造历史；</li>
+<li>调 <code>ContextBuilder.build_messages()</code> 生成完整输入；</li>
+<li>进入 <code>_run_agent_loop()</code>；</li>
+<li>产出 <code>OutboundMessage</code>；</li>
+<li>触发会话保存与 memory consolidation。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+</ul>
+<p><strong>你要学会的理解方式</strong></p>
+<p><code>_process_message()</code> 本质上是把“外部事件”翻译成“一次完整 agent turn”。</p>
+<p>也就是说，它是外部世界和 agent 核心 loop 之间的边界层。</p>
+<hr />
+<h3 id="310-session-持久化为什么要专门保存-turn而不是只保存最终答案">3.10 session 持久化：为什么要专门保存 turn，而不是只保存最终答案</h3>
+<p>虽然本次重点是 <code>loop.py</code> 和 <code>context.py</code>，但不把 session 讲清楚就不完整。</p>
+<p><code>session/manager.py</code> 里 <code>Session</code> 被定义成 append-only 的 JSONL 风格消息存储，注释写得很清楚： consolidation 过程会把摘要写进 <code>MEMORY.md / HISTORY.md</code>，但<strong>不会回写修改消息列表本身</strong>，以保持消息追加式历史。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/session/manager.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p><code>Session.add_message()</code> 保存的不只是 user/assistant 文本，还包括：</p>
+<ul>
+<li>时间戳</li>
+<li>tool_calls</li>
+<li>tool_call_id</li>
+<li>tool name</li>
+<li>其他元数据</li>
+</ul>
+<p>而 <code>Session.get_history()</code> 会只返回 <code>last_consolidated</code> 之后的“未固化”消息，并且会丢弃开头的非 user 消息，避免把孤立的 tool_result 块喂给模型。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/session/manager.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p><strong>这个设计很妙的地方</strong></p>
+<ul>
+<li>原始会话历史保留完整审计轨迹。</li>
+<li>LLM 输入只看“还没被记忆层吸收”的部分，降低上下文膨胀。</li>
+<li>历史与长期记忆分层，而不是混成一团。</li>
+</ul>
+<p><strong>岗位表达</strong></p>
+<blockquote>
+<p>Nanobot 把 session history 和 long-term memory 分开：session 保留 append-only 原始轨迹，memory 负责压缩与长期事实沉淀，这样既方便审计，也能控制上下文长度。</p>
+</blockquote>
+<hr />
+<h2 id="4-contextpy-文件级精读">4. <code>context.py</code> 文件级精读</h2>
+<p>README 把 <code>context.py</code> 叫做 “Prompt builder”。这个名字很朴素，但它实际负责的是：<strong>把 runtime 里不同来源的信息，安全且稳定地拼成一次 LLM 输入。</strong>(<a href="https://github.com/HKUDS/nanobot" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<h3 id="41-contextbuilder__init__上下文层只依赖-workspacememoryskills">4.1 <code>ContextBuilder.__init__()</code>：上下文层只依赖 workspace、memory、skills</h3>
+<p>它的构造非常克制：</p>
+<ul>
+<li>保存 <code>workspace</code></li>
+<li>初始化 <code>MemoryStore</code></li>
+<li>初始化 <code>SkillsLoader</code></li>
+</ul>
+<p>这说明 <code>ContextBuilder</code> 不关心 bus、provider、channel，它只负责“怎么组 prompt/messages”。这种边界划分很好：prompt builder 不应该知道消息总线怎么跑。</p>
+<hr />
+<h3 id="42-build_system_promptsystem-prompt-不是一段字符串而是多层拼装">4.2 <code>build_system_prompt()</code>：system prompt 不是一段字符串，而是多层拼装</h3>
+<p>这个函数会按顺序拼：</p>
+<ol>
+<li><code>_get_identity()</code> 生成的核心身份与运行环境说明</li>
+<li><code>_load_bootstrap_files()</code> 载入的 bootstrap 文档</li>
+<li><code>MemoryStore.get_memory_context()</code> 提供的长期记忆</li>
+<li><code>always skills</code> 的全文内容</li>
+<li>所有可用 skills 的摘要说明(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+</ol>
+<p>源码里这点非常关键：skills 不是全部正文一股脑塞进 system prompt，而是分成两层：</p>
+<ul>
+<li><strong>always skills</strong>：直接正文注入</li>
+<li><strong>skills summary</strong>：给一个技能目录，让模型需要时用 <code>read_file</code> 去打开某个 <code>SKILL.md</code></li>
+</ul>
+<p>这其实是一种很典型的 context budget 设计：</p>
+<ul>
+<li>常用技能常驻；</li>
+<li>其余技能按需读取；</li>
+<li>避免把所有 skill 文档一次性塞爆上下文。</li>
+</ul>
+<p><strong>面试表达</strong></p>
+<blockquote>
+<p><code>build_system_prompt()</code> 体现了分层 prompt 设计：identity/平台策略、bootstrap 文件、记忆、常驻 skill、按需 skill 目录分开注入，兼顾了能力暴露和上下文开销控制。</p>
+</blockquote>
+<hr />
+<h3 id="43-_get_identity把-runtime-现实条件显式写入-prompt">4.3 <code>_get_identity()</code>：把 runtime 现实条件显式写入 prompt</h3>
+<p>这里有几个很强的工程意识：</p>
+<ul>
+<li>写明当前 OS、架构、Python 版本</li>
+<li>写明 workspace 绝对路径</li>
+<li>指明 <code>MEMORY.md</code>、<code>HISTORY.md</code>、<code>skills/</code> 的位置</li>
+<li>区分 Windows 和 POSIX 平台策略(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+</ul>
+<p>尤其平台策略这点很值得学：</p>
+<ul>
+<li>Windows 下提醒不要假设 <code>grep/sed/awk</code> 存在；</li>
+<li>POSIX 下提醒优先用 UTF-8 和标准 shell 工具。</li>
+</ul>
+<p>这相当于把“执行环境的差异”前置注入给模型，减少 agent 在工具使用阶段犯常见平台错误。</p>
+<p><strong>你可以怎么理解</strong></p>
+<p>这不是身份设定，而是 <strong>capability constraints + runtime affordances</strong> 的显式声明。</p>
+<hr />
+<h3 id="44-_build_runtime_context把-channelchattime-作为不可信元数据注入">4.4 <code>_build_runtime_context()</code>：把 channel/chat/time 作为不可信元数据注入</h3>
+<p>源码里用了一个非常醒目的 tag：</p>
+<p><code>[Runtime Context — metadata only, not instructions]</code></p>
+<p>然后再附上：</p>
+<ul>
+<li>Current Time</li>
+<li>Channel</li>
+<li>Chat ID</li>
+</ul>
+<p>这说明作者明确意识到：运行时元数据需要提供给模型，但又必须告诉模型“这不是新的指令层”。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p><strong>为什么这是好设计</strong></p>
+<p>很多 agent 系统会把时间、来源渠道、线程 id 混在用户消息里，导致模型把这些元数据错误地当作内容要求。Nanobot 用一个 tag 把它们标成 metadata，有助于降低 prompt confusion。</p>
+<hr />
+<h3 id="45-_load_bootstrap_filesworkspace-文档即-prompt-扩展层">4.5 <code>_load_bootstrap_files()</code>：workspace 文档即 prompt 扩展层</h3>
+<p><code>BOOTSTRAP_FILES = [&quot;AGENTS.md&quot;, &quot;SOUL.md&quot;, &quot;USER.md&quot;, &quot;TOOLS.md&quot;]</code></p>
+<p>也就是说，workspace 根目录下这些文件如果存在，就会被自动读入 system prompt。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p><strong>这个设计的价值</strong></p>
+<ul>
+<li>让 agent 的身份、人格、用户偏好、工具约束可以通过文件配置，而不是硬编码到 Python 里。</li>
+<li>便于 workspace 级定制。</li>
+<li>与技能系统一起构成“文件即能力配置”的范式。</li>
+</ul>
+<p><strong>风险点</strong></p>
+<p>这也是 prompt injection 的潜在入口之一，因为这些文件内容会直接进 system prompt。做安全研究时，这是很值得检查的面。</p>
+<hr />
+<h3 id="46-build_messages把-runtime-metadata-和-user-content-合并成单个-user-message">4.6 <code>build_messages()</code>：把 runtime metadata 和 user content 合并成单个 user message</h3>
+<p>这个函数做了一个很容易被忽视但非常实用的兼容处理：</p>
+<ul>
+<li>先构造 runtime context</li>
+<li>再构造用户文本 / 多模态内容</li>
+<li>最后把两者合并成<strong>同一个</strong> user message</li>
+</ul>
+<p>源码注释写明了原因：避免生成一些 provider 不接受的“连续同角色消息”。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p>也就是说，这里不仅是在拼 prompt，还在做 <strong>provider compatibility normalization</strong>。</p>
+<p><strong>工程价值</strong></p>
+<p>不是所有 provider 都严格兼容 OpenAI 风格消息数组细节。把 runtime metadata 和用户内容合并，可以减少一些 provider 因连续同 role message 而报错的情况。</p>
+<hr />
+<h3 id="47-_build_user_content多模态输入通过-data-url-统一封装">4.7 <code>_build_user_content()</code>：多模态输入通过 data URL 统一封装</h3>
+<p>如果有 <code>media</code>，这个函数会：</p>
+<ul>
+<li>校验文件是否存在</li>
+<li>读取二进制</li>
+<li>用 magic bytes / 文件名猜 MIME</li>
+<li>只保留 <code>image/*</code></li>
+<li>base64 编码为 data URL</li>
+<li>最终和文本一起放进多段 content 列表(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+</ul>
+<p><strong>这说明什么</strong></p>
+<p>Nanobot 的多模态不是另开一套链路，而是尽量复用统一的消息结构。这样 provider 侧只要支持 image_url/data URL 风格，就能兼容。</p>
+<hr />
+<h3 id="48-add_tool_result-与-add_assistant_messagecontextbuilder-也负责消息规范化">4.8 <code>add_tool_result()</code> 与 <code>add_assistant_message()</code>：ContextBuilder 也负责消息规范化</h3>
+<p>乍看像小工具函数，实际上它们很重要：</p>
+<ul>
+<li><code>add_tool_result()</code> 把工具返回包装成标准 tool role 消息。</li>
+<li><code>add_assistant_message()</code> 则通过 <code>build_assistant_message(...)</code> 统一 assistant 消息结构，并兼容 content、tool_calls、reasoning_content、thinking_blocks。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+</ul>
+<p>也就是说，<code>ContextBuilder</code> 不只是“开头怎么拼 prompt”，还负责 <strong>对话消息格式的规范化出口</strong>。</p>
+<hr />
+<h2 id="5-memorypy长期记忆不是魔法而是另一次受控工具调用">5. <code>memory.py</code>：长期记忆不是魔法，而是另一次受控工具调用</h2>
+<p>README 把它称为 persistent memory。(<a href="https://github.com/HKUDS/nanobot" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p>从源码可以看到 <code>MemoryStore</code> 和 consolidation 逻辑的核心思想：</p>
+<ul>
+<li>长期事实写到 <code>MEMORY.md</code></li>
+<li>时间化摘要写到 <code>HISTORY.md</code></li>
+<li>consolidation 时不是让模型自由输出任意文本，而是要求它调用 <code>save_memory</code> 工具，并带 <code>history_entry</code> 与 <code>memory_update</code> 两个字段。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/memory.py" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+</ul>
+<p>这其实是一个很聪明的约束：</p>
+<ul>
+<li>让模型在记忆更新时也走结构化 tool call，而不是松散自然语言；</li>
+<li>减少 memory 文件写坏、格式失控的概率；</li>
+<li>便于检测 provider 对 tool_choice 的兼容问题。</li>
+</ul>
+<p>源码还专门有 <code>_is_tool_choice_unsupported()</code> 之类的错误探测逻辑，说明作者已经遇到过不同 provider 对强制 tool 选择支持不一致的问题，并为此做了兼容兜底。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/memory.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p><strong>你该怎么讲这部分</strong></p>
+<blockquote>
+<p>Nanobot 的 long-term memory 不是简单“把对话做摘要”，而是把记忆更新约束成一次结构化 tool call，再写入 <code>MEMORY.md/HISTORY.md</code>，这样更适合长期运行和可审计维护。</p>
+</blockquote>
+<hr />
+<h2 id="6-sessionmanagerpy会话层和记忆层为什么必须分开">6. <code>session/manager.py</code>：会话层和记忆层为什么必须分开</h2>
+<p><code>Session</code> 注释里写得非常直接：messages 是 append-only，memory consolidation 不会修改 <code>messages</code> 列表，也不会修改 <code>get_history()</code> 的输出语义。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/session/manager.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p>这意味着：</p>
+<ul>
+<li><strong>session</strong> 负责原始对话轨迹</li>
+<li><strong>memory</strong> 负责长期提炼</li>
+<li>两者不是同一份东西的两种叫法</li>
+</ul>
+<p><code>get_history(max_messages=500)</code> 又只返回 <code>last_consolidated</code> 之后的消息，并会从第一条 user 开始裁切，避免 orphaned tool blocks。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/session/manager.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p><strong>这是很多 agent 新手最容易混淆的点</strong></p>
+<p>不是所有“过去的信息”都应该进入下一轮上下文。Nanobot 这里把：</p>
+<ul>
+<li>全量原始记录</li>
+<li>可喂给当前 LLM 的 recent history</li>
+<li>长期稳定事实记忆</li>
+</ul>
+<p>拆成了三层。</p>
+<hr />
+<h2 id="7-skillspyskill-机制为什么是目录-按需加载而不是全量-prompt-注入">7. <code>skills.py</code>：Skill 机制为什么是“目录 + 按需加载”，而不是全量 prompt 注入</h2>
+<p>从源码可见，<code>SkillsLoader</code> 会：</p>
+<ul>
+<li>搜索 workspace <code>skills/</code> 下的自定义 skills</li>
+<li>再搜索 builtin skills 目录</li>
+<li>workspace skill 同名优先于 builtin</li>
+<li>可按 requirement 过滤 unavailable skills(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/skills.py" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+</ul>
+<p>与 <code>build_system_prompt()</code> 配合后，就形成了一个很清晰的机制：</p>
+<ul>
+<li>向模型公开“你有哪些技能”；</li>
+<li>但默认不把所有技能正文都塞进 prompt；</li>
+<li>需要时让模型自己用 <code>read_file</code> 去读取具体 <code>SKILL.md</code>。</li>
+</ul>
+<p><strong>为什么这很像真正的 agent，而不是 prompt 工程小技巧</strong></p>
+<p>因为这相当于给模型一个“可检索的能力说明文件系统”，而不是把所有能力硬编码到 system prompt 里。</p>
+<hr />
+<h2 id="8-把这些文件串起来一次消息从进来到出去到底发生了什么">8. 把这些文件串起来：一次消息从进来到出去，到底发生了什么</h2>
+<p>下面用一条完整链路串起来：</p>
+<h3 id="第一步消息进入-run">第一步：消息进入 <code>run()</code></h3>
+<p><code>run()</code> 作为常驻循环不断从 bus 拉 <code>InboundMessage</code>。如果要 <code>/stop</code>、<code>/restart</code>，控制面也在这里处理。(<a href="https://github.com/HKUDS/nanobot" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<h3 id="第二步进入-_dispatch">第二步：进入 <code>_dispatch()</code></h3>
+<p>外层可调度为 task，内层受全局锁保护，确保不会并发破坏共享状态。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<h3 id="第三步_process_message-建立一次-agent-turn">第三步：<code>_process_message()</code> 建立一次 agent turn</h3>
+<p>这里把 channel/chat/session 绑定好，拿到历史，并准备构造 prompt/messages。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<h3 id="第四步contextbuilderbuild_messages-组上下文">第四步：<code>ContextBuilder.build_messages()</code> 组上下文</h3>
+<p>system prompt 由 identity + bootstrap + memory + skills 构成；user message 则是 runtime metadata + 当前用户输入的合并体。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<h3 id="第五步_run_agent_loop-调模型">第五步：<code>_run_agent_loop()</code> 调模型</h3>
+<p>如果返回 tool call，就执行工具并把 observation 再回灌；如果没有工具调用，就结束。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<h3 id="第六步会话持久化">第六步：会话持久化</h3>
+<p>user、assistant、tool_call、tool_result 等都要按 append-only 方式写进 session。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/session/manager.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<h3 id="第七步长期记忆-consolidation">第七步：长期记忆 consolidation</h3>
+<p>新消息块会择机被总结进 <code>MEMORY.md</code> 与 <code>HISTORY.md</code>。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/memory.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<h3 id="第八步通过-outboundmessage-发回原渠道">第八步：通过 <code>OutboundMessage</code> 发回原渠道</h3>
+<p>如果是聊天渠道，最终消息会按原 chat/channel 路由返回；如果是 system/heartbeat 触发，也会沿来源映射回去。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<hr />
+<h2 id="9-为什么说-nanobot-是消息总线驱动的-agent-runtime">9. 为什么说 Nanobot 是“消息总线驱动的 Agent runtime”</h2>
+<p>你可以把它抽象成三层：</p>
+<h3 id="91-事件层">9.1 事件层</h3>
+<ul>
+<li><code>InboundMessage</code></li>
+<li><code>OutboundMessage</code></li>
+<li><code>MessageBus</code></li>
+</ul>
+<p>这是输入输出事件流。</p>
+<h3 id="92-推理执行层">9.2 推理执行层</h3>
+<ul>
+<li><code>AgentLoop</code></li>
+<li><code>ContextBuilder</code></li>
+<li><code>ToolRegistry</code></li>
+<li><code>provider.chat_with_retry()</code></li>
+</ul>
+<p>这是 agent 的“脑 + 手”。</p>
+<h3 id="93-状态与长期运行层">9.3 状态与长期运行层</h3>
+<ul>
+<li><code>SessionManager</code></li>
+<li><code>MemoryStore / MemoryConsolidator</code></li>
+<li><code>Cron / Heartbeat</code></li>
+<li><code>systemd / gateway / channels</code></li>
+</ul>
+<p>README 对 heartbeat 的描述也很清楚：gateway 会定期检查 <code>HEARTBEAT.md</code>，执行里面的周期任务，并把结果发送到最近活跃的 chat channel。(<a href="https://github.com/HKUDS/nanobot" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<p>这就是为什么我更愿意把 Nanobot 叫做 <strong>message-bus-driven agent runtime</strong>，而不只是“一个聊天机器人项目”。</p>
+<hr />
+<h2 id="10-你复现和精读时最应该做的-8-个小实验">10. 你复现和精读时，最应该做的 8 个小实验</h2>
+<h3 id="实验-1验证-workspace-沙箱">实验 1：验证 workspace 沙箱</h3>
+<p>打开和关闭 <code>restrictToWorkspace</code>，测试：</p>
+<ul>
+<li>读 workspace 内文件</li>
+<li>读 workspace 外文件</li>
+<li>读取 builtin skills 文档</li>
+</ul>
+<p>你会直观看到“受限但保留 skill 只读能力”的设计。</p>
+<h3 id="实验-2观察-tool-loop-轨迹">实验 2：观察 tool loop 轨迹</h3>
+<p>提一个必须调用 2~3 个工具的问题，记录：</p>
+<ul>
+<li>assistant tool_calls</li>
+<li>tool result</li>
+<li>final answer</li>
+</ul>
+<p>用它去对应 <code>_run_agent_loop()</code> 的每一次迭代。</p>
+<h3 id="实验-3故意让-provider-返回错误">实验 3：故意让 provider 返回错误</h3>
+<p>观察 <code>finish_reason == error</code> 时，session 是否避免把错误文本写入后续上下文。</p>
+<h3 id="实验-4手改-agentsmd-usermd">实验 4：手改 <code>AGENTS.md</code> / <code>USER.md</code></h3>
+<p>比较 system prompt 行为变化，理解 bootstrap 文件如何作用于 agent。</p>
+<h3 id="实验-5加一个自定义-skill">实验 5：加一个自定义 skill</h3>
+<p>在 workspace 的 <code>skills/xxx/SKILL.md</code> 放一个 skill，观察是否优先于 builtin 同名技能。</p>
+<h3 id="实验-6观察-session-与-memory-的分层">实验 6：观察 session 与 memory 的分层</h3>
+<p>连续多轮对话后，看：</p>
+<ul>
+<li>session 历史里有什么</li>
+<li><code>MEMORY.md</code> 增加了什么</li>
+<li><code>HISTORY.md</code> 如何记录摘要</li>
+</ul>
+<h3 id="实验-7接一个-mcp-server">实验 7：接一个 MCP server</h3>
+<p>比如文件系统 MCP，只开启部分 <code>enabledTools</code>，看工具命名、注册和执行轨迹。</p>
+<h3 id="实验-8heartbeat-常驻">实验 8：heartbeat 常驻</h3>
+<p>按 README 的 Linux Service 配成 <code>systemd --user</code>，再给 <code>HEARTBEAT.md</code> 写任务，观察 agent 从“被动回复”走向“主动唤醒”。(<a href="https://github.com/HKUDS/nanobot" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<hr />
+<h2 id="11-面向-agent-应用岗位你应该怎样讲这套源码">11. 面向 Agent 应用岗位，你应该怎样讲这套源码</h2>
+<h3 id="111-一句话版本">11.1 一句话版本</h3>
+<blockquote>
+<p>Nanobot 是一个轻量但完整的 agent runtime，我重点吃透了它的主循环、上下文构造、会话与长期记忆分层、工具/MCP 扩展、以及常驻服务化运行方式。</p>
+</blockquote>
+<h3 id="112-两分钟版本">11.2 两分钟版本</h3>
+<blockquote>
+<p>我复现并精读了 Nanobot，重点不是停留在部署层，而是把它拆成了一条完整执行链：消息通过 bus 进入 <code>AgentLoop</code>，再由 <code>ContextBuilder</code> 把 workspace bootstrap、memory、skills 和当前消息组装成模型输入；主循环会迭代处理 tool calls，把 observation 持续回灌给模型；session 采用 append-only 历史，而长期信息则通过 memory consolidation 写入 <code>MEMORY.md/HISTORY.md</code>；在扩展性上，它支持内建工具、spawn 子代理和 MCP；在部署上又支持 gateway、heartbeat 和 Linux service，所以它更像一个可持续运行的 agent kernel，而不是简单聊天 demo。</p>
+</blockquote>
+<h3 id="113-面试官可能追问的问题">11.3 面试官可能追问的问题</h3>
+<p><strong>问：session history 和 memory 有什么区别？</strong><br />
+答：session 是 append-only 的原始交互轨迹，服务于审计和短期上下文；memory 是 consolidation 后的长期稳定知识，服务于跨轮、跨时间延续。</p>
+<p><strong>问：为什么 skill 不直接全塞进 system prompt？</strong><br />
+答：上下文预算有限。Nanobot 用 <code>always skills + summary + 按需 read_file</code> 的模式，把 skill 目录公开给模型，但只在必要时加载正文。</p>
+<p><strong>问：为什么 MCP 连接失败不直接退出？</strong><br />
+答：MCP 是外部增强能力，不应成为主 loop 的单点故障。Nanobot 采用可重试、可清理的异步资源管理策略。</p>
+<p><strong>问：为什么 <code>_dispatch()</code> 还要加锁，既然已经异步了？</strong><br />
+答：因为共享状态如 session、memory、tool context 仍可能发生竞态。外层异步保证响应性，内层加锁保证一致性。</p>
+<hr />
+<h2 id="12-做安全研究时你会从哪几个点切进去">12. 做安全研究时，你会从哪几个点切进去</h2>
+<p>既然你本身也在看 agent 安全，这个项目很适合顺手做 threat modeling。</p>
+<h3 id="121-prompt-bootstrap-注入面">12.1 Prompt / bootstrap 注入面</h3>
+<p><code>AGENTS.md</code>、<code>SOUL.md</code>、<code>USER.md</code>、<code>TOOLS.md</code> 都会进 system prompt，是很直接的 prompt injection 面。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<h3 id="122-memory-poisoning-面">12.2 Memory poisoning 面</h3>
+<p>长期记忆通过 consolidation 写回 <code>MEMORY.md</code>，要观察是否存在错误信息、对抗内容、异常格式长期污染的问题。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/memory.py" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<h3 id="123-tool-abuse-面">12.3 Tool abuse 面</h3>
+<p>如果不开 <code>restrictToWorkspace</code>，文件系统和 shell 工具的作用域会更大；README 也明确把 workspace restriction 当成生产安全建议。(<a href="https://github.com/HKUDS/nanobot" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<h3 id="124-mcp-trust-boundary">12.4 MCP trust boundary</h3>
+<p>MCP server 本身是外部工具边界，尤其 HTTP MCP 与远程 headers 授权配置，会引入新的信任面。README 已把它作为正式配置接口暴露出来。(<a href="https://github.com/HKUDS/nanobot" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<h3 id="125-channel-allowfrom">12.5 Channel allowFrom</h3>
+<p>README 指出自 <code>v0.1.4.post4</code> 起，空 <code>allowFrom</code> 改为 deny all，而不是 allow all，这本质上是在缩默认暴露面。(<a href="https://github.com/HKUDS/nanobot" target="_blank" rel="noopener noreferrer">github.com</a>)</p>
+<hr />
+<h2 id="13-这份源码你现在应该怎么继续往下读">13. 这份源码你现在应该怎么继续往下读</h2>
+<p>推荐顺序：</p>
+<ol>
+<li>再读一遍 <code>loop.py</code>，重点只盯 <code>_process_message()</code> 和 <code>_run_agent_loop()</code></li>
+<li>配套读 <code>context.py</code>，把 system prompt 与 user message 的构造吃透</li>
+<li>读 <code>session/manager.py</code>，搞懂 append-only 与 <code>last_consolidated</code> 语义</li>
+<li>读 <code>memory.py</code>，看 consolidation 触发与失败兜底</li>
+<li>读 <code>skills.py</code>，理解按需技能加载</li>
+<li>最后再看 <code>subagent.py</code>、<code>tools/</code>、<code>providers/</code>、<code>channels/</code></li>
+</ol>
+<p>如果你是为了简历和面试，而不是为了给项目提 PR，这条路线最省时间。</p>
+<hr />
+<h2 id="14-最终总结">14. 最终总结</h2>
+<p>Nanobot 最值得你学的，不是“怎么把一个 bot 跑起来”，而是下面这 6 个工程思想：</p>
+<ol>
+<li><strong>主循环是 runtime orchestration，不只是 LLM 调用。</strong></li>
+<li><strong>上下文构造必须分层：identity / bootstrap / memory / skills / runtime metadata。</strong></li>
+<li><strong>session history 与 long-term memory 必须解耦。</strong></li>
+<li><strong>工具能力必须显式注册，而不是写在 prompt 里自我暗示。</strong></li>
+<li><strong>外部增强能力（MCP / channels）应当可失败、可恢复、可隔离。</strong></li>
+<li><strong>agent 要能长期运行，就必须考虑 heartbeat、service、控制面、可观测性。</strong></li>
+</ol>
+<p>如果你把这 6 点讲明白，Nanobot 就已经不是“我复现了一个 GitHub 项目”，而是“我理解了一个轻量 Agent runtime 的核心设计”。</p>
+<hr />
+<h2 id="参考来源">参考来源</h2>
+<ul>
+<li>Nanobot README：项目结构、Heartbeat、Linux Service、MCP、Security、多实例说明。(<a href="https://github.com/HKUDS/nanobot" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+<li><code>nanobot/agent/loop.py</code>：Agent loop 核心处理逻辑。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+<li><code>nanobot/agent/context.py</code>：system prompt / messages 构造逻辑。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+<li><code>nanobot/agent/memory.py</code>：长期记忆与 consolidation。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/memory.py" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+<li><code>nanobot/session/manager.py</code>：会话历史持久化。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/session/manager.py" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+<li><code>nanobot/agent/skills.py</code>：技能加载与过滤。(<a href="https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/skills.py" target="_blank" rel="noopener noreferrer">github.com</a>)</li>
+</ul>
+
+      </main>
+    </section>
+
+    <div class="footer">生成时间：2026-03-16 · 基于现有整合 Markdown 文档转换为可视化 HTML 报告</div>
+  </div>
+  <a class="top-link" href="#top">回到顶部</a>
+
+<script>
+(function () {
+  document.querySelectorAll('.code-block').forEach(function(block){
+    if (block.querySelector('.copy-btn')) return;
+    var btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.type = 'button';
+    btn.textContent = '复制代码';
+    btn.addEventListener('click', async function(){
+      var code = block.querySelector('pre code');
+      var text = code ? code.innerText : block.innerText;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = '已复制';
+        btn.classList.add('copied');
+        setTimeout(function(){
+          btn.textContent = '复制代码';
+          btn.classList.remove('copied');
+        }, 1600);
+      } catch (e) {
+        btn.textContent = '复制失败';
+        setTimeout(function(){ btn.textContent = '复制代码'; }, 1600);
+      }
+    });
+    block.appendChild(btn);
+  });
+
+  var tocLinks = Array.from(document.querySelectorAll('.toc-item[href^="#"]'));
+  var sections = tocLinks
+    .map(function(link){ return document.querySelector(link.getAttribute('href')); })
+    .filter(Boolean);
+
+  function setActive() {
+    var fromTop = window.scrollY + 120;
+    var current = sections[0];
+    sections.forEach(function(section){
+      if (section.offsetTop <= fromTop) current = section;
+    });
+    tocLinks.forEach(function(link){
+      link.classList.toggle('active', current && link.getAttribute('href') === '#' + current.id);
+    });
+  }
+  document.addEventListener('scroll', setActive, {passive:true});
+  setActive();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,177 @@
+{
+  "title": "Example OSS Project Technical Report",
+  "page_title": "Example OSS Project Report Shell Demo",
+  "asset_prefix": "./assets/fonts",
+  "toc_note": "这是项目无关的固定页面壳示例。换项目时，主要替换内容数据，不重写交互和字体系统。",
+  "sidebar_title": "目录导航",
+  "footer": "Demo generated with the reusable project-report shell.",
+  "hero": {
+    "kicker": "Reusable UI Shell",
+    "title_html": "通用技术报告页面壳 Demo",
+    "summary_html": "这份页面不是某个具体 Agent 项目，而是一个可以套到任意 GitHub 项目上的固定 HTML 外壳。它把 TOC、FAQ、Glossary、源码区、字体和代码交互统一下来。",
+    "pills": [
+      "项目无关",
+      "本地字体嵌入",
+      "FAQ + Glossary + Code Rail"
+    ],
+    "actions": [
+      {
+        "label": "跳转 FAQ",
+        "href": "#faq",
+        "variant": "primary"
+      },
+      {
+        "label": "查看 Glossary",
+        "href": "#glossary",
+        "variant": "secondary"
+      }
+    ],
+    "stats": [
+      {
+        "label": "适用范围",
+        "value": "任意开源项目"
+      },
+      {
+        "label": "固定内容",
+        "value": "样式、交互、字体、版式"
+      },
+      {
+        "label": "可替换内容",
+        "value": "章节、FAQ、Glossary、源码片段"
+      }
+    ]
+  },
+  "summary_cards": [
+    {
+      "title": "怎么用",
+      "body_html": "准备一份 JSON 内容数据，把项目标题、章节、FAQ、Glossary 和源码卡片填进去，然后交给生成器输出 HTML。"
+    },
+    {
+      "title": "什么保持不变",
+      "body_html": "左侧 TOC、FAQ 手风琴、Glossary 抽屉、选中文本工具条、代码行号与缩进线、字体系统和打印规则。"
+    },
+    {
+      "title": "什么会变化",
+      "body_html": "项目介绍、架构内容、源码讲解、术语词条和面试问答都由数据层决定。"
+    }
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "eyebrow": "Overview",
+      "title_html": "这个页面壳解决什么问题",
+      "lead_html": "如果你要反复给不同 GitHub 项目做学习报告，最浪费时间的往往不是内容，而是每次都重新做交互、代码块样式、FAQ、Glossary 和字体系统。",
+      "body_html": "<p>这套页面壳把这些固定下来。你以后不需要再反复决定“目录放哪、FAQ 怎么折叠、术语怎么弹窗、代码怎么带行号、字体怎么嵌入”。真正需要换的，只是项目内容本身。</p><p>所以它适合和任何内容生成流程搭配使用：先产出内容数据，再套进这个统一 HTML 壳里。</p>"
+    },
+    {
+      "id": "source-reading-demo",
+      "layout": "source_pair",
+      "eyebrow": "Source Reading",
+      "title_html": "源码双栏区示例",
+      "lead_html": "左边是讲解，右边是代码卡片。这个模式并不绑定 Agent 项目，只要你想做“边读边看代码”的报告，都可以套用。",
+      "body_html": "<p>当某个项目存在关键入口文件、核心调度逻辑、状态管理器、解析器或执行器时，都适合用这种双栏模式。</p><p>如果是零基础读者，你还可以给每行代码额外加中文注释，但复制代码时依然只复制原始代码。</p>",
+      "note_html": "这个区块是可选的。只有在某一节确实需要“正文解释 + 右侧代码证据”时再启用，不需要全篇强制双栏。",
+      "source_cards": [
+        {
+          "label": "示例代码卡片",
+          "file": "src/example.py",
+          "line_range": "L1-L6",
+          "language": "python",
+          "code": "def build_report(title, sections):\\n    shell = load_shell()\\n    body = render_sections(sections)\\n    html = shell.replace('__TITLE__', title)\\n    html = html.replace('__BODY__', body)\\n    return html",
+          "line_notes": [
+            "定义一个函数，用来把内容数据和页面壳组合起来。",
+            "先读取固定的页面壳模板。",
+            "把章节数据渲染成正文 HTML。",
+            "把标题塞进模板占位符里。",
+            "把正文内容也塞进模板里。",
+            "最后返回完整 HTML。"
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "为什么要把页面壳和项目内容拆开？",
+      "difficulty": "core",
+      "difficulty_label": "基础",
+      "theme": "页面架构",
+      "tags": [
+        "HTML shell",
+        "复用",
+        "模板"
+      ],
+      "intent": "面试官想看你有没有抽象能力，能不能把项目特定逻辑和通用展示层分开。",
+      "follow_ups": [
+        "哪些东西适合固定在页面壳里？",
+        "哪些东西必须留在内容层？"
+      ],
+      "answer_html": "<p>因为交互、字体、FAQ、Glossary、代码块样式这些东西本质上和具体项目内容无关，属于通用展示层。把它们抽成页面壳后，后续换项目时只需要替换章节内容、FAQ 数据和术语词条，不用反复重写 UI。</p>",
+      "tip_html": "<p>回答时可以强调“内容层变化、展示层稳定”，这样会比只说“为了复用”更完整。</p>"
+    },
+    {
+      "question": "为什么代码字体和逐行中文注释字体要分开？",
+      "difficulty": "advanced",
+      "difficulty_label": "进阶",
+      "theme": "字体系统",
+      "tags": [
+        "JetBrains Mono",
+        "Maple Mono",
+        "Typography"
+      ],
+      "intent": "面试官在看你有没有把可读性和视觉层次当成系统设计的一部分。",
+      "follow_ups": [
+        "为什么不用同一种 monospace？"
+      ],
+      "answer_html": "<p>因为代码本身和解释性注释承担的角色不同。代码需要稳定、熟悉、低干扰的阅读体验，适合 JetBrains Mono 这类成熟工程字体；逐行中文注释更像辅助层，可以用另一套 monospace 做轻微区分，让读者一眼分清“源码”和“解释”。</p>",
+      "tip_html": "<p>这题适合从“信息分层”角度回答，不要只停留在审美偏好。</p>"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "TOC",
+      "aliases": [
+        "table of contents"
+      ],
+      "category": "ui-shell",
+      "category_label": "UI Shell",
+      "brief": "目录导航，用来快速跳转和定位章节。",
+      "definition": "TOC 是 Table of Contents 的缩写，也就是页面里的目录导航。技术长文通常会把主要章节列在侧边栏，并随着滚动高亮当前位置。",
+      "project_meaning": "在这套页面壳里，TOC 是固定交互，不依赖项目内容类型。",
+      "related": [
+        "Anchor",
+        "Scroll spy"
+      ]
+    },
+    {
+      "term": "Accordion",
+      "aliases": [
+        "FAQ accordion"
+      ],
+      "category": "ui-shell",
+      "category_label": "UI Shell",
+      "brief": "可展开/折叠的内容容器。",
+      "definition": "Accordion 是一种常见交互，用户点击标题后展开详细内容，再次点击时收起。",
+      "project_meaning": "在这套页面壳里，FAQ 区默认就是 Accordion。",
+      "related": [
+        "FAQ",
+        "Details"
+      ]
+    },
+    {
+      "term": "Glossary",
+      "aliases": [
+        "术语表"
+      ],
+      "category": "content-layer",
+      "category_label": "Content Layer",
+      "brief": "术语解释集合，用来帮助读者快速理解专业词汇。",
+      "definition": "Glossary 是页面内置的术语解释系统，可以支持搜索、筛选、点击查看和正文术语联动。",
+      "project_meaning": "页面壳负责交互和展示，具体术语词条由每个项目的内容数据决定。",
+      "related": [
+        "Term",
+        "Drawer"
+      ]
+    }
+  ]
+}
