@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
-"""Generate enhanced Nanobot HTML report with interview FAQ, glossary, and source code panel."""
+"""Generate enhanced Miniclaw HTML report with interview FAQ, glossary, and source code panel."""
 
 import html as html_module
 import re
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parent
+SOURCE_ROOT = ROOT / "miniclaw_upstream_resume_patch" / "miniclaw"
+LIGHT_REPORT_PATH = ROOT / "miniclaw_integrated_source_annotations_report_light.html"
+OUTPUT_PATH = ROOT / "miniclaw_integrated_source_annotations_interview_glossary.html"
 
 def escape_code(code):
     """Escape HTML entities in code."""
@@ -19,7 +26,7 @@ def format_source_code(code, filename):
 
 def main():
     # Read original HTML to extract main content
-    with open('/Users/mijiatong/Code/nanobot/nanobot_integrated_source_annotations_report_light.html', 'r') as f:
+    with LIGHT_REPORT_PATH.open('r', encoding='utf-8') as f:
         original = f.read()
 
     # Extract content between <main class="main"> and </main>
@@ -29,16 +36,16 @@ def main():
     # Read source files
     src_files = {}
     file_paths = [
-        ('/tmp/nanobot_src/nanobot/agent/loop.py', 'loop.py'),
-        ('/tmp/nanobot_src/nanobot/agent/context.py', 'context.py'),
-        ('/tmp/nanobot_src/nanobot/agent/memory.py', 'memory.py'),
-        ('/tmp/nanobot_src/nanobot/session/manager.py', 'manager.py'),
-        ('/tmp/nanobot_src/nanobot/agent/skills.py', 'skills.py'),
+        (SOURCE_ROOT / "agent" / "loop.py", 'loop.py'),
+        (SOURCE_ROOT / "agent" / "context.py", 'context.py'),
+        (SOURCE_ROOT / "agent" / "memory.py", 'memory.py'),
+        (SOURCE_ROOT / "session" / "manager.py", 'manager.py'),
+        (SOURCE_ROOT / "agent" / "skills.py", 'skills.py'),
     ]
 
     for path, name in file_paths:
         try:
-            with open(path, 'r') as f:
+            with path.open('r', encoding='utf-8') as f:
                 src_files[name] = f.read()
         except Exception as e:
             src_files[name] = f"# Could not load {path}: {e}"
@@ -58,7 +65,7 @@ def main():
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Nanobot 源码逐段批注整合报告（面试增强版）</title>
+  <title>Miniclaw 源码逐段批注整合报告（面试增强版）</title>
   <style>
 :root {
   --bg: #f6f8fc;
@@ -756,14 +763,16 @@ tbody tr:nth-child(even) { background: #fbfcff; }
 </head>
 ''')
 
+    OUTPUT_PATH.write_text(''.join(html_parts), encoding='utf-8')
+
     print("Part 1 (head) done")
 
     # Continue with body...
-    with open('/Users/mijiatong/Code/nanobot/nanobot_integrated_source_annotations_interview_glossary.html', 'a') as f:
+    with OUTPUT_PATH.open('a', encoding='utf-8') as f:
         f.write('''<body>
   <div class="shell" id="top">
     <section class="hero">
-      <h1>Nanobot 源码逐段批注整合报告（面试增强版）</h1>
+      <h1>Miniclaw 源码逐段批注整合报告（面试增强版）</h1>
       <p>本报告在 Light 版基础上新增：高频面试问题专区、术语解释系统（Glossary）、源码实时对照面板、选中文本工具条等功能。专为源码学习 + Agent 面试准备 + 技术术语辅助理解而设计。</p>
       <div class="pillbar">
         <span class="pill">面试 FAQ</span>
@@ -806,38 +815,38 @@ tbody tr:nth-child(even) { background: #fbfcff; }
 
     # Part 3: FAQ Section
     faq_section = generate_faq_section()
-    with open('/Users/mijiatong/Code/nanobot/nanobot_integrated_source_annotations_interview_glossary.html', 'a') as f:
+    with OUTPUT_PATH.open('a', encoding='utf-8') as f:
         f.write(faq_section)
     print("Part 3 (FAQ) done")
 
     # Part 4: Original main content
-    with open('/Users/mijiatong/Code/nanobot/nanobot_integrated_source_annotations_interview_glossary.html', 'a') as f:
+    with OUTPUT_PATH.open('a', encoding='utf-8') as f:
         f.write(f'<div id="main-content">\n{main_content}\n</div>')
     print("Part 4 (main content) done")
 
     # Part 5: Close main, add source panel, glossary drawer, scripts
-    with open('/Users/mijiatong/Code/nanobot/nanobot_integrated_source_annotations_interview_glossary.html', 'a') as f:
+    with OUTPUT_PATH.open('a', encoding='utf-8') as f:
         f.write(generate_end_section(source_data))
     print("Part 5 (end section) done")
 
     print("\n✅ Enhanced HTML report generated successfully!")
-    print("Output: /Users/mijiatong/Code/nanobot/nanobot_integrated_source_annotations_interview_glossary.html")
+    print(f"Output: {OUTPUT_PATH}")
 
 def generate_faq_section():
     """Generate FAQ section with interview questions."""
     return '''
 <!-- ===== FAQ Section ===== -->
 <section class="faq-section" id="faq">
-  <h2>高频面试问题专区（结合 Nanobot 项目回答）</h2>
-  <p style="color: var(--muted); margin-bottom: 20px;">以下问题基于 Nanobot 源码设计，面向 Agent 应用开发岗位面试准备。</p>
+  <h2>高频面试问题专区（结合 Miniclaw 项目回答）</h2>
+  <p style="color: var(--muted); margin-bottom: 20px;">以下问题基于 Miniclaw 源码设计，面向 Agent 应用开发岗位面试准备。</p>
 
   <!-- Q1 -->
   <div class="faq-item">
     <button class="faq-question">1. 这个项目是如何处理上下文的？</button>
     <div class="faq-answer">
       <div class="faq-content">
-        <p><strong>结合 Nanobot 的回答：</strong></p>
-        <p>Nanobot 的上下文处理是分层设计的，核心在 <code>ContextBuilder</code> 类（<code>context.py</code>）。它按以下顺序组装 prompt：</p>
+        <p><strong>结合 Miniclaw 的回答：</strong></p>
+        <p>Miniclaw 的上下文处理是分层设计的，核心在 <code>ContextBuilder</code> 类（<code>context.py</code>）。它按以下顺序组装 prompt：</p>
         <ol>
           <li><strong>Identity</strong>：基础身份定义，包含运行时环境、平台策略（Windows/POSIX 区别）</li>
           <li><strong>Bootstrap Files</strong>：AGENTS.md、SOUL.md、USER.md、TOOLS.md 等工作空间配置文件</li>
@@ -848,7 +857,7 @@ def generate_faq_section():
         </ol>
         <p>关键设计：<code>build_messages()</code> 方法会先计算 system prompt + history 的 token 数，如果超过阈值（默认 80% 的上下文窗口），会触发截断或 memory consolidation。</p>
         <div class="interview-tip">
-          <strong>面试表达建议：</strong>"Nanobot 采用了分层上下文构建策略，将系统提示、持久化记忆、运行时元数据和会话历史解耦。这种设计允许灵活控制 token 使用，并为后续的 memory consolidation 提供了清晰的边界。"
+          <strong>面试表达建议：</strong>"Miniclaw 采用了分层上下文构建策略，将系统提示、持久化记忆、运行时元数据和会话历史解耦。这种设计允许灵活控制 token 使用，并为后续的 memory consolidation 提供了清晰的边界。"
         </div>
       </div>
     </div>
@@ -859,15 +868,15 @@ def generate_faq_section():
     <button class="faq-question">2. 上下文过长怎么办？</button>
     <div class="faq-answer">
       <div class="faq-content">
-        <p><strong>结合 Nanobot 的回答：</strong></p>
-        <p>Nanobot 采用三层策略处理超长上下文：</p>
+        <p><strong>结合 Miniclaw 的回答：</strong></p>
+        <p>Miniclaw 采用三层策略处理超长上下文：</p>
         <ol>
           <li><strong>Truncation（截断）</strong>：<code>build_messages()</code> 中计算 token 数，如果超过 threshold，会从历史消息中删除旧消息，保留最近的用户消息起始点。</li>
           <li><strong>Selective Retrieval（选择性检索）</strong>：通过 session 的 <code>last_consolidated</code> 标记，只将未合并的消息传给 LLM。</li>
           <li><strong>Memory Consolidation（记忆合并）</strong>：当消息积累到一定量，<code>MemoryConsolidator</code> 会触发一次特殊的 LLM 调用，将历史压缩成 summary 写入 MEMORY.md。</li>
         </ol>
         <div class="interview-tip">
-          <strong>面试表达建议：</strong>"Nanobot 采用'渐进式截断 + 主动合并'的策略。先通过 token 预算控制即时截断，再通过 consolidation 将旧对话转化为长期记忆。这样既保证了上下文窗口不被撑爆，又保留了重要信息。"
+          <strong>面试表达建议：</strong>"Miniclaw 采用'渐进式截断 + 主动合并'的策略。先通过 token 预算控制即时截断，再通过 consolidation 将旧对话转化为长期记忆。这样既保证了上下文窗口不被撑爆，又保留了重要信息。"
         </div>
       </div>
     </div>
@@ -878,7 +887,7 @@ def generate_faq_section():
     <button class="faq-question">3. Session 和 Memory 的区别是什么？</button>
     <div class="faq-answer">
       <div class="faq-content">
-        <p><strong>结合 Nanobot 的回答：</strong></p>
+        <p><strong>结合 Miniclaw 的回答：</strong></p>
         <table>
           <tr><th>维度</th><th>Session</th><th>Memory</th></tr>
           <tr><td>存储位置</td><td>sessions/{key}.jsonl</td><td>memory/MEMORY.md + HISTORY.md</td></tr>
@@ -900,14 +909,14 @@ def generate_faq_section():
     <button class="faq-question">4. 为什么要做 memory consolidate？</button>
     <div class="faq-answer">
       <div class="faq-content">
-        <p><strong>结合 Nanobot 的回答：</strong></p>
+        <p><strong>结合 Miniclaw 的回答：</strong></p>
         <p>Memory consolidation 解决三个核心问题：</p>
         <ol>
           <li><strong>Token 成本控制</strong>：长对话的完整历史会迅速耗尽上下文窗口，导致无法处理新消息。</li>
           <li><strong>信息密度提升</strong>：原始对话包含大量冗余（如反复确认、错误尝试），consolidation 提取关键事实。</li>
           <li><strong>跨会话持久化</strong>：Session 数据仅在会话内有效，Memory 写入文件后可在新会话中恢复。</li>
         </ol>
-        <p>Nanobot 的实现：使用强制性的 <code>save_memory</code> tool call，让 LLM 主动决定如何总结历史并更新 MEMORY.md。这比简单的文本截断更智能，因为 LLM 可以识别哪些信息值得保留。</p>
+        <p>Miniclaw 的实现：使用强制性的 <code>save_memory</code> tool call，让 LLM 主动决定如何总结历史并更新 MEMORY.md。这比简单的文本截断更智能，因为 LLM 可以识别哪些信息值得保留。</p>
         <div class="interview-tip">
           <strong>面试表达建议：</strong>"Consolidation 是一种压缩策略，用 LLM 的智能判断替代机械截断。它类似于人类的长时记忆形成——不是记住每一句对话，而是提取关键事实和决策。"
         </div>
@@ -920,7 +929,7 @@ def generate_faq_section():
     <button class="faq-question">5. ContextBuilder 的作用是什么？</button>
     <div class="faq-answer">
       <div class="faq-content">
-        <p><strong>结合 Nanobot 的回答：</strong></p>
+        <p><strong>结合 Miniclaw 的回答：</strong></p>
         <p><code>ContextBuilder</code> 是 prompt 工程的"中央厨房"，职责包括：</p>
         <ul>
           <li><strong>System Prompt 组装</strong>：整合身份、策略、bootstrap 文件、技能、记忆</li>
@@ -930,7 +939,7 @@ def generate_faq_section():
         </ul>
         <p>核心方法：<code>build_system_prompt()</code> 和 <code>build_messages()</code>，分别对应单次 LLM 调用的两个关键输入。</p>
         <div class="interview-tip">
-          <strong>面试表达建议：</strong>"ContextBuilder 是 Nanobot 的 prompt 工厂，负责将分散的静态配置（identity、skills）和动态数据（history、memory）组装成 LLM 可消费的格式。它的设计遵循单一职责原则，让 AgentLoop 专注于调用逻辑。"
+          <strong>面试表达建议：</strong>"ContextBuilder 是 Miniclaw 的 prompt 工厂，负责将分散的静态配置（identity、skills）和动态数据（history、memory）组装成 LLM 可消费的格式。它的设计遵循单一职责原则，让 AgentLoop 专注于调用逻辑。"
         </div>
       </div>
     </div>
@@ -941,8 +950,8 @@ def generate_faq_section():
     <button class="faq-question">6. Tool calling 和普通聊天有什么区别？</button>
     <div class="faq-answer">
       <div class="faq-content">
-        <p><strong>结合 Nanobot 的回答：</strong></p>
-        <p>Nanobot 中，tool calling 是一个循环过程：</p>
+        <p><strong>结合 Miniclaw 的回答：</strong></p>
+        <p>Miniclaw 中，tool calling 是一个循环过程：</p>
         <ol>
           <li>LLM 返回包含 <code>tool_calls</code> 的响应</li>
           <li>AgentLoop 解析调用请求，执行对应工具</li>
@@ -963,15 +972,15 @@ def generate_faq_section():
     <button class="faq-question">7. Provider abstraction 为什么重要？</button>
     <div class="faq-answer">
       <div class="faq-content">
-        <p><strong>结合 Nanobot 的回答：</strong></p>
-        <p>Nanobot 的 <code>LLMProvider</code> 抽象层解决了以下问题：</p>
+        <p><strong>结合 Miniclaw 的回答：</strong></p>
+        <p>Miniclaw 的 <code>LLMProvider</code> 抽象层解决了以下问题：</p>
         <ul>
           <li><strong>多供应商兼容</strong>：OpenAI、Anthropic、Azure 等 API 格式不同</li>
           <li><strong>Feature 检测</strong>：<code>supports_tool_choice()</code> 等方法检测 provider 能力</li>
           <li><strong>错误处理统一</strong>：不同 provider 的错误格式被封装成统一异常</li>
           <li><strong>未来扩展</strong>：新增 provider 只需实现接口，不影响 AgentLoop</li>
         </ul>
-        <p>源码体现：<code>nanobot/providers/base.py</code> 定义接口，<code>openai_provider.py</code>、<code>anthropic_provider.py</code> 分别实现。</p>
+        <p>源码体现：<code>miniclaw/providers/base.py</code> 定义接口，<code>openai_provider.py</code>、<code>anthropic_provider.py</code> 分别实现。</p>
         <div class="interview-tip">
           <strong>面试表达建议：</strong>"Provider abstraction 是应对 LLM 生态碎片化的关键。它让业务逻辑与具体供应商解耦，支持功能检测（如 tool_choice 支持），并为多模型路由、A/B 测试等高级功能提供基础。"
         </div>
@@ -981,19 +990,19 @@ def generate_faq_section():
 
   <!-- Q8 -->
   <div class="faq-item">
-    <button class="faq-question">8. MCP 在 Nanobot 里扮演什么角色？</button>
+    <button class="faq-question">8. MCP 在 Miniclaw 里扮演什么角色？</button>
     <div class="faq-answer">
       <div class="faq-content">
-        <p><strong>结合 Nanobot 的回答：</strong></p>
-        <p>MCP（Model Context Protocol）是 Nanobot 的外部工具扩展机制：</p>
+        <p><strong>结合 Miniclaw 的回答：</strong></p>
+        <p>MCP（Model Context Protocol）是 Miniclaw 的外部工具扩展机制：</p>
         <ul>
-          <li><strong>标准化接口</strong>：MCP server 提供统一的 tool schema，Nanobot 可以动态发现并调用</li>
+          <li><strong>标准化接口</strong>：MCP server 提供统一的 tool schema，Miniclaw 可以动态发现并调用</li>
           <li><strong>安全隔离</strong>：MCP 工具在独立进程中运行，通过 stdio/SSE 通信</li>
-          <li><strong>生态扩展</strong>：无需修改 Nanobot 代码，连接外部 MCP server 即可获得新能力</li>
+          <li><strong>生态扩展</strong>：无需修改 Miniclaw 代码，连接外部 MCP server 即可获得新能力</li>
         </ul>
         <p>源码位置：<code>AgentLoop._mcp_servers</code> 存储配置，<code>_connect_mcp_servers()</code> 建立连接。</p>
         <div class="interview-tip">
-          <strong>面试表达建议：</strong>"MCP 是 Nanobot 的'插件系统'，实现了外部工具的标准化接入。它遵循 Unix 哲学——每个 MCP server 做一件事，通过协议与主程序通信。这种设计让 agent 能力可以无代码扩展。"
+          <strong>面试表达建议：</strong>"MCP 是 Miniclaw 的'插件系统'，实现了外部工具的标准化接入。它遵循 Unix 哲学——每个 MCP server 做一件事，通过协议与主程序通信。这种设计让 agent 能力可以无代码扩展。"
         </div>
       </div>
     </div>
@@ -1004,7 +1013,7 @@ def generate_faq_section():
     <button class="faq-question">9. 为什么 channel adapter 要和核心 Agent 解耦？</button>
     <div class="faq-answer">
       <div class="faq-content">
-        <p><strong>结合 Nanobot 的回答：</strong></p>
+        <p><strong>结合 Miniclaw 的回答：</strong></p>
         <p>解耦体现在架构分层上：</p>
         <ul>
           <li><strong>bus 层</strong>：提供统一的消息队列抽象（<code>MessageBus</code>）</li>
@@ -1024,14 +1033,14 @@ def generate_faq_section():
     <button class="faq-question">10. Progress streaming 的意义是什么？</button>
     <div class="faq-answer">
       <div class="faq-content">
-        <p><strong>结合 Nanobot 的回答：</strong></p>
+        <p><strong>结合 Miniclaw 的回答：</strong></p>
         <p>Progress streaming 指在 tool 执行过程中向用户发送进度通知：</p>
         <ul>
           <li><strong>用户体验</strong>：长时间运行的任务（如搜索、编译）不会让用户觉得卡死</li>
           <li><strong>透明度</strong>：用户可以看到 agent 正在做什么，建立信任</li>
           <li><strong>可中断</strong>：流式输出允许用户中途取消</li>
         </ul>
-        <p>Nanobot 中，<code>MessageBus</code> 支持发送 <code>OutboundMessage</code> 类型的 progress 更新。</p>
+        <p>Miniclaw 中，<code>MessageBus</code> 支持发送 <code>OutboundMessage</code> 类型的 progress 更新。</p>
         <div class="interview-tip">
           <strong>面试表达建议：</strong>"Streaming 是 agent UX 的关键设计。LLM 推理和工具执行都可能耗时，实时反馈让用户感知系统状态。从技术角度，这需要异步架构和消息队列的支持。"
         </div>
@@ -1044,7 +1053,7 @@ def generate_faq_section():
     <button class="faq-question">11. Heartbeat / cron / scheduler 的作用是什么？</button>
     <div class="faq-answer">
       <div class="faq-content">
-        <p><strong>结合 Nanobot 的回答：</strong></p>
+        <p><strong>结合 Miniclaw 的回答：</strong></p>
         <table>
           <tr><th>组件</th><th>作用</th><th>触发方式</th></tr>
           <tr><td>Heartbeat</td><td>定期唤醒 agent，检查待办事项</td><td>定时触发（如每 5 分钟）</td></tr>
@@ -1064,8 +1073,8 @@ def generate_faq_section():
     <button class="faq-question">12. 长对话系统如何控制 token 成本？</button>
     <div class="faq-answer">
       <div class="faq-content">
-        <p><strong>结合 Nanobot 的回答：</strong></p>
-        <p>Nanobot 采用多层 token 控制策略：</p>
+        <p><strong>结合 Miniclaw 的回答：</strong></p>
+        <p>Miniclaw 采用多层 token 控制策略：</p>
         <ol>
           <li><strong>预算上限</strong>：<code>context_window_tokens</code> 参数设定硬上限（默认 65K）</li>
           <li><code>TOOL_RESULT_MAX_CHARS = 16_000</code> 限制单条工具结果长度</li>
@@ -1074,7 +1083,7 @@ def generate_faq_section():
           <li><strong>Selective context</strong>：只加载与当前话题相关的 memory（通过 grep 过滤 HISTORY.md）</li>
         </ol>
         <div class="interview-tip">
-          <strong>面试表达建议：</strong>"Token 控制是 agent 系统的核心工程问题。Nanobot 采用'预防（预算设定）+ 应急（动态截断）+ 长期（consolidation）'的三层策略，确保系统在任何对话长度下都能稳定运行。"
+          <strong>面试表达建议：</strong>"Token 控制是 agent 系统的核心工程问题。Miniclaw 采用'预防（预算设定）+ 应急（动态截断）+ 长期（consolidation）'的三层策略，确保系统在任何对话长度下都能稳定运行。"
         </div>
       </div>
     </div>
@@ -1085,7 +1094,7 @@ def generate_faq_section():
     <button class="faq-question">13. 如何避免上下文污染、prompt 污染、tool result 污染？</button>
     <div class="faq-answer">
       <div class="faq-content">
-        <p><strong>结合 Nanobot 的回答：</strong></p>
+        <p><strong>结合 Miniclaw 的回答：</strong></p>
         <ul>
           <li><strong>上下文污染</strong>：<code>Session.get_history()</code> 丢弃合并过的消息，避免旧对话干扰新话题</li>
           <li><strong>Prompt 污染</strong>：Runtime Context 明确标记 <code>[Runtime Context — metadata only, not instructions]</code>，防止用户消息被当作指令</li>
@@ -1093,7 +1102,7 @@ def generate_faq_section():
           <li><strong>Skill 隔离</strong>：技能按需加载，默认不注入全部 skill 内容，减少无关信息</li>
         </ul>
         <div class="interview-tip">
-          <strong>面试表达建议：</strong>"污染控制需要从数据流角度设计：输入层（标记不可信元数据）、处理层（截断/过滤）、存储层（分离 session 和 memory）。Nanobot 在每一层都有对应的防御机制。"
+          <strong>面试表达建议：</strong>"污染控制需要从数据流角度设计：输入层（标记不可信元数据）、处理层（截断/过滤）、存储层（分离 session 和 memory）。Miniclaw 在每一层都有对应的防御机制。"
         </div>
       </div>
     </div>
@@ -1104,7 +1113,7 @@ def generate_faq_section():
     <button class="faq-question">14. 如果让你继续优化这个项目，你会怎么做？</button>
     <div class="faq-answer">
       <div class="faq-content">
-        <p><strong>结合 Nanobot 的回答（开放性）：</strong></p>
+        <p><strong>结合 Miniclaw 的回答（开放性）：</strong></p>
         <p>可以从以下方向思考：</p>
         <ul>
           <li><strong>记忆增强</strong>：引入向量检索，让 memory 支持语义搜索而不仅是 grep；分层记忆（工作记忆、短期记忆、长期记忆）</li>
@@ -1136,11 +1145,11 @@ def generate_end_section(source_data):
           <h3>源码对照</h3>
           <select class="file-select" id="fileSelect" onchange="switchSourceFile()">
             <option value="">选择文件...</option>
-            <option value="loop.py">nanobot/agent/loop.py</option>
-            <option value="context.py">nanobot/agent/context.py</option>
-            <option value="memory.py">nanobot/agent/memory.py</option>
-            <option value="manager.py">nanobot/session/manager.py</option>
-            <option value="skills.py">nanobot/agent/skills.py</option>
+            <option value="loop.py">miniclaw/agent/loop.py</option>
+            <option value="context.py">miniclaw/agent/context.py</option>
+            <option value="memory.py">miniclaw/agent/memory.py</option>
+            <option value="manager.py">miniclaw/session/manager.py</option>
+            <option value="skills.py">miniclaw/agent/skills.py</option>
           </select>
         </div>
         <div class="sync-hint" id="syncHint">💡 点击源码章节可同步显示对应代码</div>
@@ -1155,7 +1164,7 @@ def generate_end_section(source_data):
     </section>
 
     <footer class="footer">
-      <p>基于 HKUDS/nanobot 项目生成 | 面试增强版 | 本地离线可用</p>
+      <p>基于 MMJTT/Miniclaw 项目生成 | 面试增强版 | 本地离线可用</p>
     </footer>
 
     <a href="#top" class="top-link">↑ 回到顶部</a>
@@ -1199,7 +1208,7 @@ def generate_end_section(source_data):
 // ===== Glossary Data =====
 const glossary = {
   "Agent loop": "Agent 的核心执行循环：接收输入 → 构建上下文 → 调用 LLM → 执行工具 → 返回结果。重复直到获得最终响应。",
-  "Context window": "LLM 能处理的最大 token 数量。超过此限制，早期的消息会被截断或压缩。Nanobot 默认使用 65K。",
+  "Context window": "LLM 能处理的最大 token 数量。超过此限制，早期的消息会被截断或压缩。Miniclaw 默认使用 65K。",
   "Token budgeting": "对 LLM 调用的 token 使用进行预算控制，包括输入、输出和预留空间，防止上下文溢出。",
   "Session": "单次对话的完整历史记录，包含用户和助手的所有消息。以 JSONL 格式存储在 sessions/ 目录。",
   "Memory": "跨会话的持久化知识，存储在 memory/MEMORY.md 中，在每次对话开始时加载到上下文。",
@@ -1431,4 +1440,3 @@ document.querySelectorAll('.copy-btn').forEach(btn => {
 
 if __name__ == '__main__':
     main()
-

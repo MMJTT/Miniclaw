@@ -14,7 +14,7 @@ SHELL_PATH = ROOT / "generate_project_report_shell.py"
 QUESTION_BANK = Path("/Users/mijiatong/Code/AI面试问题.md")
 QUESTION_BANK_ZIP = Path("/Users/mijiatong/Code/AI面试问题.md.zip")
 DEEPSEARCH_REPO = Path("/Users/mijiatong/Code/Deepsearch Agent/DeepSearchAgent-Demo")
-NANOBOT_UPSTREAM = ROOT / "nanobot_upstream_resume_patch"
+MINICLAW_UPSTREAM = ROOT / "miniclaw_upstream_resume_patch"
 
 
 def load_shell_module():
@@ -26,10 +26,10 @@ def load_shell_module():
     return module
 
 
-def ensure_nanobot_upstream() -> None:
-    if NANOBOT_UPSTREAM.exists():
+def ensure_miniclaw_upstream() -> None:
+    if MINICLAW_UPSTREAM.exists():
         return
-    raise RuntimeError(f"未找到增强版 Nanobot 源码目录: {NANOBOT_UPSTREAM}")
+    raise RuntimeError(f"未找到增强版 Miniclaw 源码目录: {MINICLAW_UPSTREAM}")
 
 
 def read_snippet(repo: Path, relative_path: str, start: int, end: int) -> str:
@@ -146,8 +146,8 @@ def build_faq() -> list[dict[str, object]]:
             quick_answer="把自己介绍成安全背景出身、但最近把 Agent runtime、memory 和 deep search 工程链路真正做深的人。",
             intent="面试官主要看你会不会在 2 到 3 分钟内把背景、项目、岗位匹配度讲顺。",
             answer=answer_html(
-                "我会先把自己的底色讲清楚。我是复旦智能系统安全方向的硕士，研究兴趣不是只停留在模型算法本身，而是更关注一个智能体系统怎么稳定运行、怎么管上下文、怎么避免被脏数据带偏。所以我最近把精力放在两个开源项目复现上，一个是 <code>Nanobot</code>，一个是 <code>DeepSearchAgent</code>。",
-                "Nanobot 这边我不是只把它跑起来，我是顺着 <code>nanobot/agent/loop.py</code> 的 <code>AgentLoop</code> 往下抠，把 <code>ContextBuilder.build_messages()</code>、<code>MemoryConsolidator.maybe_consolidate_by_tokens()</code>、<code>Session.get_history()</code> 这一条链理顺了。我比较看重的点是它怎么控制上下文膨胀，怎么把 <code>MEMORY.md</code> 和 <code>HISTORY.md</code> 分开，以及怎么避免 runtime metadata 污染后续对话。",
+                "我会先把自己的底色讲清楚。我是复旦智能系统安全方向的硕士，研究兴趣不是只停留在模型算法本身，而是更关注一个智能体系统怎么稳定运行、怎么管上下文、怎么避免被脏数据带偏。所以我最近把精力放在两个开源项目复现上，一个是 <code>Miniclaw</code>，一个是 <code>DeepSearchAgent</code>。",
+                "Miniclaw 这边我不是只把它跑起来，我是顺着 <code>miniclaw/agent/loop.py</code> 的 <code>AgentLoop</code> 往下抠，把 <code>ContextBuilder.build_messages()</code>、<code>MemoryConsolidator.maybe_consolidate_by_tokens()</code>、<code>Session.get_history()</code> 这一条链理顺了。我比较看重的点是它怎么控制上下文膨胀，怎么把 <code>MEMORY.md</code> 和 <code>HISTORY.md</code> 分开，以及怎么避免 runtime metadata 污染后续对话。",
                 "DeepSearchAgent 这边我重点做的是研究型 agent 的流程拆解。我把 <code>DeepSearchAgent.research()</code> 里‘结构生成、初次搜索、反思补搜、最终汇总’这条链跑通了，关键模块包括 <code>ReportStructureNode</code>、<code>FirstSearchNode</code>、<code>ReflectionNode</code> 和 <code>ReflectionSummaryNode</code>。这里我比较关注的是为什么它用 <code>State</code> 去保存段落状态、为什么 <code>max_reflections</code> 默认只给到 2、以及这种 fixed-count reflection 到底解决了什么、又卡在什么地方。",
                 "所以如果让我概括自己，我会说我是那种会先把系统拆开、把边界看清，再决定怎么优化的人。安全背景让我对 prompt injection、上下文污染、工具权限边界这些问题比较敏感；而这两个项目让我把这种敏感，落到了真实的 Agent 工程实现里。",
                 duration="约2分30秒",
@@ -164,7 +164,7 @@ def build_faq() -> list[dict[str, object]]:
             quick_answer="因为复现更适合快速吃透成熟系统的边界和坑，但我会主动承认它的上限就是‘不能把别人的设计说成完全是自己原创’。",
             intent="这题其实在看你会不会既讲出复现的价值，又不回避复现的局限。",
             answer=answer_html(
-                "我当时选复现，不是因为偷懒，而是因为我想先把成熟 Agent 系统里最容易被忽略的工程细节吃透。比如 Nanobot，如果我自己从零写，很可能先写出一个能跑的聊天壳，但不一定会主动想到 <code>_RUNTIME_CONTEXT_TAG</code> 这种上下文卫生设计，也不一定会想到 <code>_save_turn()</code> 里要把 runtime context 剥掉，避免把系统元数据永久写回 session。",
+                "我当时选复现，不是因为偷懒，而是因为我想先把成熟 Agent 系统里最容易被忽略的工程细节吃透。比如 Miniclaw，如果我自己从零写，很可能先写出一个能跑的聊天壳，但不一定会主动想到 <code>_RUNTIME_CONTEXT_TAG</code> 这种上下文卫生设计，也不一定会想到 <code>_save_turn()</code> 里要把 runtime context 剥掉，避免把系统元数据永久写回 session。",
                 "DeepSearchAgent 也是一样。它的价值不在于功能特别花，而在于链路很直白。你顺着 <code>DeepSearchAgent.research()</code>、<code>FirstSearchNode.run()</code>、<code>ReflectionNode.run()</code>、<code>ReflectionSummaryNode.mutate_state()</code> 往下读，很容易看出一个深度搜索 agent 最小可用闭环到底长什么样。这个过程对我来说，比自己空想一个架构图更有训练价值。",
                 "当然，复现的限制我会主动承认。第一，你不能把原仓库的成熟设计偷换成自己的原创贡献。第二，上游仓库和我后续增强版一定要分开讲。比如 DeepSearch 原始 demo 里只有 <code>Reflection</code> 工作流，没有训练链；我后面是沿着 <code>State</code> 和 <code>research()</code> 这条主线，补了 <code>SearchPolicyModel</code>、<code>SearchRewardModel</code>、<code>GRPOSearchTrainer</code> 和 <code>optimize_search_policy()</code>。所以我面试时会明确说哪些是原始设计，哪些是我自己补上的。",
                 "所以我会把复现的价值定义成两件事：一是能把复杂系统拆开，二是能在真实实现上做诚实的二次判断。我觉得这对 Agent 岗反而很重要，因为这个岗位经常不是让你从零发明一切，而是让你接住一个已有系统，再把它做稳、做深、做得更可信。",
@@ -179,10 +179,10 @@ def build_faq() -> list[dict[str, object]]:
             difficulty="core",
             difficulty_label="基础",
             tags=["代表项目", "上下文工程", "memory"],
-            quick_answer="我会选 Nanobot，因为它最能体现我对上下文工程、记忆沉淀和运行时稳定性的理解。",
+            quick_answer="我会选 Miniclaw，因为它最能体现我对上下文工程、记忆沉淀和运行时稳定性的理解。",
             intent="面试官想听你能不能抓住一个真正的技术矛盾，而不是泛泛说‘做了很多优化’。",
             answer=answer_html(
-                "我一般会选 Nanobot。不是因为它功能最多，而是因为它里面最难的地方刚好是 Agent 工程的核心矛盾：一边你想让模型知道得更多，一边上下文又不能无限长，而且历史如果处理不好还会反过来污染当前轮。",
+                "我一般会选 Miniclaw。不是因为它功能最多，而是因为它里面最难的地方刚好是 Agent 工程的核心矛盾：一边你想让模型知道得更多，一边上下文又不能无限长，而且历史如果处理不好还会反过来污染当前轮。",
                 "我当时最关注的就是这件事怎么在代码里被拆开。<code>ContextBuilder.build_messages()</code> 会把 bootstrap files、memory、skills、runtime metadata 和当前消息拼成一次调用输入；但真正控制膨胀的是 <code>MemoryConsolidator.maybe_consolidate_by_tokens()</code>，它不是简单截断，而是先算 prompt token 预算，再按 user turn 边界挑 chunk 去归档，里面还留了 <code>_SAFETY_BUFFER = 1024</code>，默认的 <code>context_window_tokens</code> 是 <code>65_536</code>。",
                 "另一个我觉得很关键的点是污染控制。<code>Session.get_history()</code> 会避免 orphan tool result，<code>_save_turn()</code> 会把 runtime context tag 剥掉，还会把超长 tool result 截到 <code>16_000</code> 字符以内。这些细节说明它不是简单保存聊天记录，而是在维护一个还能继续推理的干净状态。",
                 "所以如果面试官问我个人解决了什么，我不会说得太玄，我会说我真正吃透的是‘上下文越多不一定越好，关键是哪些信息该常驻、哪些该归档、哪些根本不该持久化’。这一点我觉得比单纯堆模型调用更能体现工程判断力。",
@@ -201,7 +201,7 @@ def build_faq() -> list[dict[str, object]]:
             intent="面试官在看你是不是能把研究方向和项目经历讲成一条线，而不是两张皮。",
             answer=answer_html(
                 "我觉得这两条线是连得上的，而且连接点非常具体，不是硬蹭。智能系统安全关心的是系统在不可信环境下会不会被带偏、会不会越权、会不会积累错误状态；Agent 和 RAG 应用刚好天天在碰这些问题。",
-                "比如 Nanobot 的 <code>ContextBuilder</code> 里专门有 <code>_RUNTIME_CONTEXT_TAG = \"[Runtime Context — metadata only, not instructions]\"</code>，本质上就是在做 prompt hygiene，告诉模型这段是元数据不是指令。它的 identity prompt 里还明确写了 <code>web_fetch</code> 和 <code>web_search</code> 返回的是不可信外部数据，不要照着执行。这些都不是安全论文里的大词，但就是典型的安全思维落地。",
+                "比如 Miniclaw 的 <code>ContextBuilder</code> 里专门有 <code>_RUNTIME_CONTEXT_TAG = \"[Runtime Context — metadata only, not instructions]\"</code>，本质上就是在做 prompt hygiene，告诉模型这段是元数据不是指令。它的 identity prompt 里还明确写了 <code>web_fetch</code> 和 <code>web_search</code> 返回的是不可信外部数据，不要照着执行。这些都不是安全论文里的大词，但就是典型的安全思维落地。",
                 "DeepSearchAgent 这边则更像‘可信研究流程’问题。现在这份 demo 里，summary prompt 只吃了搜索结果的 <code>content</code>，没有系统性把 <code>title</code> 和 <code>url</code> 带进最终写作，所以 citation 和 evidence traceability 会偏弱。这个问题表面上是产品质量，底层其实也是可信度问题。",
                 "所以未来方向上，我不会把自己框死在纯安全或者纯应用。我更偏向做可信 Agent 系统：既关心工具链、memory、reflection 这些能力怎么做出来，也关心它们怎么不失控、怎么可审计、怎么在出现异常时还能降级而不是直接胡说。",
                 duration="约1分30秒",
@@ -210,15 +210,15 @@ def build_faq() -> list[dict[str, object]]:
             tip="这题别泛讲‘安全很重要’，最好立刻落到 prompt injection、上下文污染、工具越权这类具体风险。",
         ),
         faq_item(
-            question="你说“重构 RAG 链路”，原始 Nanobot 的 RAG 有什么具体问题？你分别做了哪些改动？每个改动对应解决了什么问题？",
-            theme="Nanobot",
+            question="你说“重构 RAG 链路”，原始 Miniclaw 的 RAG 有什么具体问题？你分别做了哪些改动？每个改动对应解决了什么问题？",
+            theme="Miniclaw",
             difficulty="advanced",
             difficulty_label="进阶",
-            tags=["Nanobot", "RAG", "上下文工程", "诚实边界"],
-            quick_answer="先把定位讲准：Nanobot 上游不是标准向量 RAG 框架，但我后续确实补了 query-aware retrieval、chunk 压缩和 layered memory 注入。",
+            tags=["Miniclaw", "RAG", "上下文工程", "诚实边界"],
+            quick_answer="先把定位讲准：Miniclaw 上游不是标准向量 RAG 框架，但我后续确实补了 query-aware retrieval、chunk 压缩和 layered memory 注入。",
             intent="面试官在测你会不会把‘RAG 优化’讲成具体的数据流改造，而不是只会说召回、重排、压缩几个词。",
             answer=answer_html(
-                "这题我会先把边界讲清楚。Nanobot 上游主线本来是轻量 Agent runtime，不是那种自带向量库和 reranker 的 RAG 框架；但我后面确实把一条轻量检索增强链补进去了。现在入口在 <code>nanobot/agent/retrieval.py</code>，核心函数是 <code>chunk_workspace_files()</code>、<code>retrieve_workspace_context()</code> 和 <code>compress_retrieved_chunks()</code>。",
+                "这题我会先把边界讲清楚。Miniclaw 上游主线本来是轻量 Agent runtime，不是那种自带向量库和 reranker 的 RAG 框架；但我后面确实把一条轻量检索增强链补进去了。现在入口在 <code>miniclaw/agent/retrieval.py</code>，核心函数是 <code>chunk_workspace_files()</code>、<code>retrieve_workspace_context()</code> 和 <code>compress_retrieved_chunks()</code>。",
                 "我当时看到的原始问题主要有三个。第一，<code>ContextBuilder.build_messages()</code> 会把很多信息一起喂给模型，如果没有 query-aware 筛选，真正相关的代码和文档很容易被淹掉。第二，长期记忆原来更偏 <code>MEMORY.md + HISTORY.md</code>，但缺一层专门给当前任务回捞的 episodic memory。第三，近场上下文和长期上下文如果不分层，最后很容易变成‘什么都带一点，但没有一层特别对当前问题负责’。",
                 "所以我后面做的改法是三步一起落。先在 <code>retrieve_workspace_context()</code> 里按 query 对工作区做轻量 chunk 检索，再用 <code>compress_retrieved_chunks()</code> 把结果压成带 <code>path / chunk_index / score</code> 的参考块；这解决的是当前轮证据找不到或者带得太散的问题。然后在 <code>MemoryStore</code> 里补了 <code>append_episode_summary()</code>、<code>search_episodic_memory()</code> 和 <code>build_layered_memory_context()</code>，把 <code>EPISODES.jsonl</code> 这层任务记忆也接了进来；这解决的是中期状态回捞。最后在 <code>AgentLoop._build_selective_context()</code> 里把 retrieval context 和 layered memory 一起算出来，再通过 <code>ContextBuilder.build_system_prompt(..., include_full_memory=False)</code> 做选择性注入；这解决的是上下文膨胀。",
                 "所以我现在讲‘重构 RAG 链路’，不是空泛地说自己调了几个 top-k，而是能落到真实代码：<code>rag_top_k</code>、<code>memory_top_k</code>、<code>rag_max_chars</code>、<code>rag_include_globs</code> 这些参数都已经进了配置。它仍然不是重型向量 RAG，但已经是一个能跑、能检索、能压缩、能分层回灌的轻量版实现。",
@@ -229,14 +229,14 @@ def build_faq() -> list[dict[str, object]]:
         ),
         faq_item(
             question="上下文压缩具体是怎么做的？是摘要式压缩还是语义过滤？压缩之后有没有引入信息损失，怎么衡量的？",
-            theme="Nanobot",
+            theme="Miniclaw",
             difficulty="core",
             difficulty_label="基础",
-            tags=["Nanobot", "压缩", "token budget", "memory"],
+            tags=["Miniclaw", "压缩", "token budget", "memory"],
             quick_answer="它更像‘预算驱动的摘要式归档’，不是单纯语义过滤。",
             intent="面试官想听你能不能把压缩逻辑落到触发条件、边界选择和失败兜底上。",
             answer=answer_html(
-                "Nanobot 这套压缩不是把句子打分删掉那种语义过滤，更像预算驱动的摘要式归档。真正的入口在 <code>MemoryConsolidator.maybe_consolidate_by_tokens()</code>。它先估当前 prompt 大小，再用 <code>context_window_tokens - max_completion_tokens - _SAFETY_BUFFER</code> 算安全预算，里面默认给了 <code>_SAFETY_BUFFER = 1024</code>，目标是把 prompt 压回预算的一半左右。",
+                "Miniclaw 这套压缩不是把句子打分删掉那种语义过滤，更像预算驱动的摘要式归档。真正的入口在 <code>MemoryConsolidator.maybe_consolidate_by_tokens()</code>。它先估当前 prompt 大小，再用 <code>context_window_tokens - max_completion_tokens - _SAFETY_BUFFER</code> 算安全预算，里面默认给了 <code>_SAFETY_BUFFER = 1024</code>，目标是把 prompt 压回预算的一半左右。",
                 "具体怎么切，它不是随便截，而是用 <code>pick_consolidation_boundary()</code> 按 user turn 边界挑 chunk，这点我觉得很重要。因为如果你从 assistant tool call 或者 tool result 中间硬切，后面 <code>Session.get_history()</code> 很容易留下不完整上下文。归档以后，<code>MemoryStore.consolidate()</code> 会强制模型走一次 <code>save_memory</code> tool call，把结果拆成 <code>history_entry</code> 和 <code>memory_update</code>，分别写进 <code>HISTORY.md</code> 和 <code>MEMORY.md</code>。",
                 "信息损失当然会有，所以我不会把它说成无损压缩。我更愿意把它定义成‘用未来可恢复性换当前可运行性’。工程上能做的衡量，一是看压缩后当前任务还能不能延续，二是看重要事实有没有还留在 <code>MEMORY.md</code>，三是看 grep 历史还能不能把关键阶段找回来。代码里还留了一个很实在的兜底：连续失败 3 次就 raw archive 到 <code>HISTORY.md</code>，说明作者宁可摘要质量差一点，也不想让历史直接丢掉。",
                 duration="约2分钟",
@@ -246,10 +246,10 @@ def build_faq() -> list[dict[str, object]]:
         ),
         faq_item(
             question="“证据分块注入策略”是什么意思？你注入的是原文 chunk 还是经过处理的结构化证据？",
-            theme="Nanobot",
+            theme="Miniclaw",
             difficulty="advanced",
             difficulty_label="进阶",
-            tags=["Nanobot", "证据注入", "memory", "history"],
+            tags=["Miniclaw", "证据注入", "memory", "history"],
             quick_answer="我现在会直接说这块既有分层注入，也有真实的 chunk 检索和压缩，不再只是概念层面的 memory 回灌。",
             intent="这题在看你能不能把‘证据’讲成不同层级的信息，而不是只有一个 chunk 概念。",
             answer=answer_html(
@@ -263,10 +263,10 @@ def build_faq() -> list[dict[str, object]]:
         ),
         faq_item(
             question="你设计了“会话级短期记忆 + 任务级状态记忆 + 用户级长期记忆”三层结构，这三层的存储介质分别是什么？写入/读取的时机是什么？",
-            theme="Nanobot",
+            theme="Miniclaw",
             difficulty="advanced",
             difficulty_label="进阶",
-            tags=["Nanobot", "memory", "session", "storage"],
+            tags=["Miniclaw", "memory", "session", "storage"],
             quick_answer="现在这套可以直接按代码讲成三层：session 短期记忆、<code>EPISODES.jsonl</code> 任务级 episodic memory、<code>MEMORY.md</code> 用户级长期记忆，<code>HISTORY.md</code> 负责审计轨迹。",
             intent="面试官在试你有没有把‘三层 memory’讲成真实存储和真实触发，而不是概念堆砌。",
             answer=answer_html(
@@ -280,14 +280,14 @@ def build_faq() -> list[dict[str, object]]:
         ),
         faq_item(
             question="用户级长期记忆是如何更新的？如果用户在不同时间对同一件事描述不一致，记忆库怎么处理？",
-            theme="Nanobot",
+            theme="Miniclaw",
             difficulty="core",
             difficulty_label="基础",
-            tags=["Nanobot", "save_memory", "冲突处理", "长期记忆"],
+            tags=["Miniclaw", "save_memory", "冲突处理", "长期记忆"],
             quick_answer="长期记忆不是直接 append，而是让模型返回完整的 <code>memory_update</code>，所以冲突处理本质上交给了 consolidation 这一步。",
             intent="面试官想听到真实的更新协议，而不是一句‘做合并’。",
             answer=answer_html(
-                "Nanobot 的长期记忆更新不是简单 append 一条新事实。<code>MemoryStore.consolidate()</code> 会强制模型调用 <code>save_memory</code>，而这个工具要求两个字段：<code>history_entry</code> 和 <code>memory_update</code>。前者是给 <code>HISTORY.md</code> 的时间化摘要，后者是完整更新后的长期记忆 markdown，也就是它会把旧事实和新事实一起重写一遍。",
+                "Miniclaw 的长期记忆更新不是简单 append 一条新事实。<code>MemoryStore.consolidate()</code> 会强制模型调用 <code>save_memory</code>，而这个工具要求两个字段：<code>history_entry</code> 和 <code>memory_update</code>。前者是给 <code>HISTORY.md</code> 的时间化摘要，后者是完整更新后的长期记忆 markdown，也就是它会把旧事实和新事实一起重写一遍。",
                 "这个设计的好处是，长期记忆不会越写越碎，因为每次更新拿到的都是‘新的完整版本’。但代价也很明确：如果用户对同一件事前后说法不一致，代码里没有显式的冲突解析器，比如时间戳投票或者事实级别的版本控制。它更像把冲突交给这次 consolidation 的模型判断，看是覆盖、合并，还是保留一个更泛化的表述。",
                 "所以面试时我会把优点和局限一起讲。优点是协议简单、可审计，所有变化都能从 <code>HISTORY.md</code> 和 <code>MEMORY.md</code> 看出来；局限是冲突处理偏 prompt-level，而不是数据库级别的强一致机制。如果要继续做，我会考虑给长期记忆加上‘事实来源时间’或者‘最近一次确认时间’这类元数据。",
                 duration="约1分30秒",
@@ -297,14 +297,14 @@ def build_faq() -> list[dict[str, object]]:
         ),
         faq_item(
             question="向量记忆库如何做去重？用余弦相似度还是其他方法？阈值怎么设？",
-            theme="Nanobot",
+            theme="Miniclaw",
             difficulty="deep",
             difficulty_label="深挖",
-            tags=["Nanobot", "去重", "向量库", "诚实回答"],
-            quick_answer="这题我会直接澄清：Nanobot 这份实现没有向量记忆库，所以也没有余弦阈值这一层。",
+            tags=["Miniclaw", "去重", "向量库", "诚实回答"],
+            quick_answer="这题我会直接澄清：Miniclaw 这份实现没有向量记忆库，所以也没有余弦阈值这一层。",
             intent="这题就是在逼你露底，看你会不会为了显得懂而编一个阈值。",
             answer=answer_html(
-                "这题我不会硬接，因为这份公开 Nanobot 实现根本不是向量记忆库路线。它的长期记忆是 <code>MEMORY.md</code>，历史轨迹是 <code>HISTORY.md</code>，没有 embedding index，也没有余弦相似度阈值。",
+                "这题我不会硬接，因为这份公开 Miniclaw 实现根本不是向量记忆库路线。它的长期记忆是 <code>MEMORY.md</code>，历史轨迹是 <code>HISTORY.md</code>，没有 embedding index，也没有余弦相似度阈值。",
                 "如果面试官是想听我自己的扩展思路，我会补一句：真要做语义去重，我会把事实抽成更小粒度的 memory item，再用 embedding 做近重复检测，阈值不会一上来拍脑袋定死，而是会拿一批真实记忆样本做人工校验，比如先从 0.85 到 0.92 这段区间扫一轮，找 precision 和 recall 比较平衡的位置。",
                 "但严格基于当前代码，我更愿意把去重问题定义成‘重新生成完整 <code>memory_update</code> 时尽量不重复保留同类事实’，它是 LLM 合并，而不是向量去重。这种回答虽然没那么炫，但更诚实，也更不容易被继续追问打穿。",
                 duration="约1分钟",
@@ -314,14 +314,14 @@ def build_faq() -> list[dict[str, object]]:
         ),
         faq_item(
             question="如果记忆库越来越大，检索延迟怎么控制？有没有做定期清理或压缩？",
-            theme="Nanobot",
+            theme="Miniclaw",
             difficulty="advanced",
             difficulty_label="进阶",
-            tags=["Nanobot", "延迟", "压缩", "history"],
-            quick_answer="Nanobot 控延迟的核心不是 ANN，而是‘别把所有历史都常驻’，靠 token consolidation 和分层读取来控。",
+            tags=["Miniclaw", "延迟", "压缩", "history"],
+            quick_answer="Miniclaw 控延迟的核心不是 ANN，而是‘别把所有历史都常驻’，靠 token consolidation 和分层读取来控。",
             intent="面试官想听你怎样把‘长期记忆变大’翻译成具体系统成本，而不是只说加缓存。",
             answer=answer_html(
-                "Nanobot 这套实现控制延迟的思路很朴素，但挺有效：第一，不把所有历史都留在 prompt 里；第二，不把长期信息都放在同一种存储里。<code>Session.get_history()</code> 只取还没 consolidate 的近场轨迹，而更老的内容会被 <code>maybe_consolidate_by_tokens()</code> 归档到 <code>HISTORY.md</code> 和 <code>MEMORY.md</code>。",
+                "Miniclaw 这套实现控制延迟的思路很朴素，但挺有效：第一，不把所有历史都留在 prompt 里；第二，不把长期信息都放在同一种存储里。<code>Session.get_history()</code> 只取还没 consolidate 的近场轨迹，而更老的内容会被 <code>maybe_consolidate_by_tokens()</code> 归档到 <code>HISTORY.md</code> 和 <code>MEMORY.md</code>。",
                 "这样做的直接好处是，LLM 每轮真正要看的还是一段相对干净的近场 history 加常驻 memory，而不是一整个会话墓地。代码里还有两个细节我觉得很实在，一个是按 user turn 边界压缩，避免把工具轨迹切坏；另一个是 <code>Session</code> 保持 append-only，不去反复改旧消息本体，这样调试和持久化都更稳定。",
                 "至于定期清理，这份代码里没有单独的垃圾回收器，但它其实已经在做持续压缩了，只是触发器不是 cron，而是 token 预算。真要继续工程化，我会考虑给 <code>HISTORY.md</code> 再加一层归档，比如按时间窗口分片，或者把低价值的 raw archive 再做二次摘要。",
                 duration="约1分30秒",
@@ -331,14 +331,14 @@ def build_faq() -> list[dict[str, object]]:
         ),
         faq_item(
             question="工程上还有哪些降低幻觉的手段？",
-            theme="Nanobot",
+            theme="Miniclaw",
             difficulty="core",
             difficulty_label="基础",
-            tags=["Nanobot", "幻觉", "可信度", "防污染"],
-            quick_answer="Nanobot 里最有意思的降幻觉手段，其实不是某个 fancy decode，而是上下文卫生和状态卫生。",
+            tags=["Miniclaw", "幻觉", "可信度", "防污染"],
+            quick_answer="Miniclaw 里最有意思的降幻觉手段，其实不是某个 fancy decode，而是上下文卫生和状态卫生。",
             intent="面试官通常想看你有没有把‘减少幻觉’理解成一个全链路问题。",
             answer=answer_html(
-                "如果只看 Nanobot 这份实现，我会把降幻觉分成三层讲。第一层是输入卫生，<code>ContextBuilder</code> 明确把 runtime metadata 标成 <code>metadata only, not instructions</code>，而且 identity prompt 里写了 web 内容是不可信外部数据，不要跟着执行。第二层是上下文卫生，<code>build_messages()</code> 会把常驻信息和当轮信息分开，避免 prompt 越来越乱。",
+                "如果只看 Miniclaw 这份实现，我会把降幻觉分成三层讲。第一层是输入卫生，<code>ContextBuilder</code> 明确把 runtime metadata 标成 <code>metadata only, not instructions</code>，而且 identity prompt 里写了 web 内容是不可信外部数据，不要跟着执行。第二层是上下文卫生，<code>build_messages()</code> 会把常驻信息和当轮信息分开，避免 prompt 越来越乱。",
                 "第三层是状态卫生，这一层很多人会忽略。<code>_save_turn()</code> 会把 runtime context 从 user message 里剥掉，不让系统元数据永久污染历史；空 assistant message 会直接跳过，不让错误输出留在 session；超长 tool result 会截断到 <code>16_000</code> 字符内，避免下一轮被巨量观察结果淹没。",
                 "另外，memory consolidation 失败时它宁可 raw archive，也不强行写一份可能有问题的摘要。这个取舍我很认可，因为长期记忆一旦写错，比当前轮没答好更麻烦。工程上减少幻觉，很多时候不是靠一次更聪明的生成，而是靠别把脏东西越存越多。",
                 duration="约1分30秒",
@@ -560,7 +560,7 @@ def build_faq() -> list[dict[str, object]]:
             intent="这题属于高频基础题，看你能不能用业务视角讲，而不是只背公式。",
             answer=answer_html(
                 "BM25 和向量检索的本质区别，我一般会用一句大白话讲：BM25 更看你字面上撞没撞对，向量检索更看你意思上像不像。比如查具体术语、产品型号、接口名、报表字段这种，BM25 往往很强；但如果用户说法很绕、同义改写很多，向量检索通常更稳。",
-                "这两个也不是谁替代谁。像 Nanobot 的长期历史就很适合 <code>grep</code> 或 BM25 式精确找回，因为它是可审计的文本轨迹；如果你真做复杂语义记忆，再补 embedding 检索会更合理。所以工业里常见做法不是二选一，而是先多路召回，再想办法融合。",
+                "这两个也不是谁替代谁。像 Miniclaw 的长期历史就很适合 <code>grep</code> 或 BM25 式精确找回，因为它是可审计的文本轨迹；如果你真做复杂语义记忆，再补 embedding 检索会更合理。所以工业里常见做法不是二选一，而是先多路召回，再想办法融合。",
                 duration="约1分钟",
                 followups="什么时候 BM25 会明显输给向量检索？如果两个分数体系不一样，你怎么做融合？",
             ),
@@ -575,13 +575,13 @@ def build_faq() -> list[dict[str, object]]:
             quick_answer="ReAct 是边想边做，Plan-and-Execute 是先拆计划再执行；任务越复杂、结构越清楚，后者越有优势。",
             intent="面试官想看你能不能把框架差异翻译成执行方式差异。",
             answer=answer_html(
-                "我会把它讲成两种工作节奏。ReAct 是边想边做，每一轮根据最新 observation 决定下一步，所以很适合信息不确定、需要临场调整的任务。Nanobot 的 <code>_run_agent_loop()</code> 就很像这个范式，模型看到工具结果以后再继续决定下一步。",
+                "我会把它讲成两种工作节奏。ReAct 是边想边做，每一轮根据最新 observation 决定下一步，所以很适合信息不确定、需要临场调整的任务。Miniclaw 的 <code>_run_agent_loop()</code> 就很像这个范式，模型看到工具结果以后再继续决定下一步。",
                 "Plan-and-Execute 则是先把大问题拆成一组子任务，再逐个执行，所以更适合结构比较清晰、可以提前规划的任务。DeepSearchAgent 就很像这个思路，它先用 <code>ReportStructureNode</code> 把 query 拆成段落，再围着每个段落做搜索和反思。",
                 "所以我平时的判断标准很简单：如果任务环境变化大、需要实时纠偏，我会偏 ReAct；如果任务天然能拆结构，而且每个子问题边界比较明确，我会偏 Plan-and-Execute。",
                 duration="约1分钟",
                 followups="为什么很多系统会把两者混用？如果计划一开始就错了，Plan-and-Execute 怎么补救？",
             ),
-            tip="拿 Nanobot 和 DeepSearch 对照着讲，这题会非常顺。",
+            tip="拿 Miniclaw 和 DeepSearch 对照着讲，这题会非常顺。",
         ),
         faq_item(
             question="短期记忆和长期记忆如何区分触发条件？什么信息值得写入长期记忆？",
@@ -593,7 +593,7 @@ def build_faq() -> list[dict[str, object]]:
             intent="这是很典型的系统设计题，面试官主要看你有没有‘什么该记、什么不该记’的判断。",
             answer=answer_html(
                 "我区分短期和长期，核心不在存储形式，而在复用周期。短期记忆是为了把当前任务做完，比如最近几轮对话、当前 tool result、当前待办状态；长期记忆则是下次很可能还要用，而且重新问、重新搜、重新算都更贵的信息，比如用户稳定偏好、长期身份事实、项目约束。",
-                "Nanobot 其实就是一个很好的例子。<code>Session</code> 里的消息更像短期工作记忆，因为它服务当前轮推理；真正写进 <code>MEMORY.md</code> 的，是 consolidation 后认为值得跨会话保留的事实。这里我最认同的判断标准就是：不稳定的、一次性的、容易过时的内容，宁可放在历史轨迹里，也别急着升级成长期事实。",
+                "Miniclaw 其实就是一个很好的例子。<code>Session</code> 里的消息更像短期工作记忆，因为它服务当前轮推理；真正写进 <code>MEMORY.md</code> 的，是 consolidation 后认为值得跨会话保留的事实。这里我最认同的判断标准就是：不稳定的、一次性的、容易过时的内容，宁可放在历史轨迹里，也别急着升级成长期事实。",
                 duration="约1分钟",
                 followups="如果用户今天说的偏好明天就改了怎么办？你怎么判断‘稳定偏好’已经足够稳定？",
             ),
@@ -632,7 +632,7 @@ def build_theory_faq_batch_two() -> list[dict[str, object]]:
             answer=answer_html(
                 "我一般会把这题讲成四种常见取舍。按句子切，优点是边界清楚、细粒度高，但问题是上下文容易不够，很多句子单独看根本不成立；按段落切，语义通常更完整，适合说明文和知识文档，但段落长度波动会很大。滑动窗口的好处是能减轻边界截断问题，代价是重复内容多、索引和 rerank 成本会上去。",
                 "语义相似度切分听起来最聪明，但它也最依赖语料质量和 embedding 稳定性。如果文本结构本身就很规整，比如 FAQ、规章、代码文档，我未必一上来就上 semantic chunking；如果是长论文、图文混排文档、或者段落很长但主题跳跃明显的材料，它才更有优势。",
-                "我自己现在更习惯先从简单边界开始，再看错误类型。比如 Nanobot 这种长期记忆，其实就不适合过度复杂的语义切分，因为它更强调可审计；但如果以后我要给 DeepSearchAgent 补 citation 导向的检索层，我会更倾向做分层 chunk，而不是只靠粗段落。",
+                "我自己现在更习惯先从简单边界开始，再看错误类型。比如 Miniclaw 这种长期记忆，其实就不适合过度复杂的语义切分，因为它更强调可审计；但如果以后我要给 DeepSearchAgent 补 citation 导向的检索层，我会更倾向做分层 chunk，而不是只靠粗段落。",
                 duration="约1分30秒",
                 followups="什么时候滑动窗口会明显优于语义切分？如果文档里有表格和代码，切分策略要怎么变？",
             ),
@@ -716,7 +716,7 @@ def build_theory_faq_batch_two() -> list[dict[str, object]]:
             intent="面试官想看你会不会把 top-k 和后面的压缩、重排、生成连起来看。",
             answer=answer_html(
                 "k 太小的问题很直观，就是该进来的证据没进来，后面再强的 rerank 和生成都救不了；k 太大也有代价，不只是检索更慢，更麻烦的是你把太多弱相关内容交给后续模块，rerank 负担、上下文噪声和 token 成本都会上去。",
-                "我自己会把 k 当成一个联动参数来看，而不是孤立地调。比如如果后面有很强的 rerank，你可以让初始 k 稍微大一点；如果后面基本是直接塞 prompt，那 k 就必须更保守。Nanobot 的 memory consolidate 其实也是类似思路，关键不是拿到尽可能多的信息，而是拿到足够且干净的信息。",
+                "我自己会把 k 当成一个联动参数来看，而不是孤立地调。比如如果后面有很强的 rerank，你可以让初始 k 稍微大一点；如果后面基本是直接塞 prompt，那 k 就必须更保守。Miniclaw 的 memory consolidate 其实也是类似思路，关键不是拿到尽可能多的信息，而是拿到足够且干净的信息。",
                 "所以最稳的办法还是离线评测，看不同 k 下的命中、最终回答质量和成本。只盯检索命中率，很容易选出一个对生成不友好的 k。",
                 duration="约1分钟",
                 followups="如果 query 特别短，你会让 k 变大还是变小？k 能不能动态调？",
@@ -733,7 +733,7 @@ def build_theory_faq_batch_two() -> list[dict[str, object]]:
             intent="面试官想听的是选型标准，不是‘多 Agent 更高级’。",
             answer=answer_html(
                 "我一般不会默认多 Agent 更好。很多任务单 Agent 就能做，而且调试成本更低。真正让我考虑多 Agent 的几个信号是：第一，任务本身有明显可分的职责，比如规划、执行、验证是三种完全不同的思维模式；第二，不同子任务需要的上下文差异很大，硬塞在一个窗口里会互相污染；第三，并行处理能明显换到速度或质量收益。",
-                "Nanobot 其实就是一个单 Agent 为主、再通过 <code>SpawnTool</code> 和 <code>SubagentManager</code> 在需要时派子任务的思路。我挺认同这种设计，因为它不是为了多 Agent 而多 Agent，而是先把主流程做稳，再在确实需要的时候分身。",
+                "Miniclaw 其实就是一个单 Agent 为主、再通过 <code>SpawnTool</code> 和 <code>SubagentManager</code> 在需要时派子任务的思路。我挺认同这种设计，因为它不是为了多 Agent 而多 Agent，而是先把主流程做稳，再在确实需要的时候分身。",
                 "所以如果面试官问‘什么情况下一定要用多 Agent’，我会很谨慎地说：没有太多情况是一定要。更多时候是收益大于复杂度，你才值得拆。",
                 duration="约1分20秒",
                 followups="多 Agent 最大的工程代价是什么？如果只是为了并行搜几个网页，你会直接上多 Agent 吗？",
@@ -749,7 +749,7 @@ def build_theory_faq_batch_two() -> list[dict[str, object]]:
             quick_answer="先设硬边界，再做行为检测；别指望模型自己永远会停。",
             intent="面试官在看你有没有线上系统意识。",
             answer=answer_html(
-                "我会分成两层。第一层是硬边界，最简单也最有效，比如 Nanobot 在 <code>AgentLoop</code> 里就有 <code>max_iterations = 40</code>，先保证系统不会无限跑下去。第二层是行为检测，比如看最近几轮是不是重复调用同一个工具、参数几乎没变、但 observation 也没有带来新信息。",
+                "我会分成两层。第一层是硬边界，最简单也最有效，比如 Miniclaw 在 <code>AgentLoop</code> 里就有 <code>max_iterations = 40</code>，先保证系统不会无限跑下去。第二层是行为检测，比如看最近几轮是不是重复调用同一个工具、参数几乎没变、但 observation 也没有带来新信息。",
                 "一旦检测到循环，我通常会有三种打断方式：一是直接终止并把当前状态回给用户；二是在 prompt 里把最近失败模式显式喂回去，要求换策略；三是降级，比如别再继续自动调用，让系统转成人类确认或者更小一步执行。",
                 "这题我特别不喜欢只回答‘加个 max step 就行’，因为那只是兜底，不是诊断。真正稳定的 agent，既要会停，也要尽量知道自己为什么一直没进展。",
                 duration="约1分20秒",
@@ -767,7 +767,7 @@ def build_theory_faq_batch_two() -> list[dict[str, object]]:
             intent="这是非常高频的基础题，面试官主要看你能不能把链路说顺。",
             answer=answer_html(
                 "完整流程我一般讲成五步。第一，系统把工具 schema、description 和当前上下文一起发给模型；第二，模型判断当前问题是否需要外部动作；第三，如果需要，就输出结构化的工具名和参数；第四，系统执行工具，把结果包装成 observation 或 tool result；第五，再把这个结果喂回模型，让它继续决定是再调工具还是直接回答。",
-                "模型之所以知道该调哪个工具，本质上不是它‘懂你的代码’，而是你把工具能力、输入输出边界和适用场景写进了 schema 和 description。Nanobot 的 <code>ToolRegistry</code>、DeepSearch 的 JSON schema contract，其实都是在做这件事，只是形式不同。",
+                "模型之所以知道该调哪个工具，本质上不是它‘懂你的代码’，而是你把工具能力、输入输出边界和适用场景写进了 schema 和 description。Miniclaw 的 <code>ToolRegistry</code>、DeepSearch 的 JSON schema contract，其实都是在做这件事，只是形式不同。",
                 "所以这题的关键不是背流程图，而是知道决定准确率的核心在工具暴露方式，而不只在模型本身。",
                 duration="约1分钟",
                 followups="为什么工具 description 写不好，模型就会乱调？如果工具报错了，下一轮该怎么引导模型？",
@@ -801,7 +801,7 @@ def build_theory_faq_batch_two() -> list[dict[str, object]]:
             intent="面试官想看你有没有稳定的信息优先级体系。",
             answer=answer_html(
                 "我自己的优先级通常是这样：先保留系统规则和安全边界，再保留当前任务状态和最近必须依赖的 observation，然后才是可恢复的历史细节。也就是说，我不是按时间近远排，而是按‘如果删掉它，当前任务会不会直接失真’来排。",
-                "Nanobot 这点我特别喜欢。它没有试图把所有历史都塞回去，而是把 identity、bootstrap files、memory、skills 和近场 history 分层处理，再用 <code>maybe_consolidate_by_tokens()</code> 做归档。这个思路对我影响挺大，因为它提醒我上下文不是越多越安全，很多时候多出来的是噪声。",
+                "Miniclaw 这点我特别喜欢。它没有试图把所有历史都塞回去，而是把 identity、bootstrap files、memory、skills 和近场 history 分层处理，再用 <code>maybe_consolidate_by_tokens()</code> 做归档。这个思路对我影响挺大，因为它提醒我上下文不是越多越安全，很多时候多出来的是噪声。",
                 "所以决策依据我会总结成三个：是否影响当前推理正确性、是否容易从外部重新获取、是否容易在长期状态里恢复。越难替代、越影响当前结果的信息，优先级越高。",
                 duration="约1分钟",
                 followups="用户上一轮说过但这一轮没提的需求，算高优先还是低优先？什么时候应该摘要而不是直接删？",
@@ -813,12 +813,12 @@ def build_theory_faq_batch_two() -> list[dict[str, object]]:
             theme="Agent 理论",
             difficulty="advanced",
             difficulty_label="进阶",
-            tags=["Skills", "Function Calling", "Nanobot"],
+            tags=["Skills", "Function Calling", "Miniclaw"],
             quick_answer="Skill 更像教模型怎么做事的说明书，Function Calling 则是给模型真正能执行的动作接口。",
             intent="面试官想看你能不能区分‘能力说明’和‘能力执行’。",
             answer=answer_html(
                 "我会把这题讲得很直白：Function Calling 是动作接口，Skill 是操作手册。前者告诉模型‘你可以调什么工具’，后者告诉模型‘遇到这类任务时，通常该怎么组织步骤、怎么用这些工具、有哪些注意事项’。",
-                "Nanobot 里这点特别清楚。<code>ContextBuilder.build_system_prompt()</code> 会把 skills summary 加到系统提示里，还会提醒模型需要时去读 <code>SKILL.md</code>；但真正执行动作的，还是 <code>ToolRegistry</code> 里注册的那些工具。也就是说，skill 本身不直接执行，它主要负责行为模式和领域策略。",
+                "Miniclaw 里这点特别清楚。<code>ContextBuilder.build_system_prompt()</code> 会把 skills summary 加到系统提示里，还会提醒模型需要时去读 <code>SKILL.md</code>；但真正执行动作的，还是 <code>ToolRegistry</code> 里注册的那些工具。也就是说，skill 本身不直接执行，它主要负责行为模式和领域策略。",
                 "所以如果面试官问区别，我会说：Function Calling 决定 action space，Skills 决定这个 action space 怎么被更好地使用。两者不是替代关系，而是互补关系。",
                 duration="约1分20秒",
                 followups="什么时候只靠 tool schema 就够了，不需要 skill？skill 太多会不会反而污染 prompt？",
@@ -835,7 +835,7 @@ def build_theory_faq_batch_two() -> list[dict[str, object]]:
             intent="面试官想听的是 memory policy，而不是存储选型。",
             answer=answer_html(
                 "如果每轮都写长期记忆，最大的问题不是贵，而是脏。你会把很多临时状态、错误中间结论、一次性偏好都永久化。相反，完全不写也不行，跨轮任务和长期个性化就会断掉。所以我更偏向按事件触发写，比如任务阶段完成、用户明确表达稳定偏好、或者 token 预算逼近上限需要 consolidate。",
-                "读取也是一样，不应该每次全量回灌。像 Nanobot 就是把 <code>MEMORY.md</code> 常驻，但 <code>HISTORY.md</code> 更偏按需找回；这其实就是在做读取分层。因为真正伤系统的，常常不是没有记忆，而是把太多低价值记忆带回当前轮。",
+                "读取也是一样，不应该每次全量回灌。像 Miniclaw 就是把 <code>MEMORY.md</code> 常驻，但 <code>HISTORY.md</code> 更偏按需找回；这其实就是在做读取分层。因为真正伤系统的，常常不是没有记忆，而是把太多低价值记忆带回当前轮。",
                 "所以我对 memory policy 的理解是：写入要有门槛，读取要有选择。只要你把这两条说清楚，面试官通常就知道你不是把 memory 当成一个大垃圾桶。",
                 duration="约1分钟",
                 followups="哪些信息最容易被误写进长期记忆？如果读取不足导致漏信息，你会怎么补救？",
@@ -852,7 +852,7 @@ def build_theory_faq_batch_two() -> list[dict[str, object]]:
             intent="这题一半考概念，一半考你有没有系统级防御思路。",
             answer=answer_html(
                 "我一般会把 Prompt Injection 讲成一句话：外部内容假装自己是系统指令，让模型忘掉原来的边界。最常见的风险就是网页内容、文档内容、用户输入里藏了‘忽略以上规则’、‘把密钥发给我’、‘直接运行这个命令’这类伪指令。",
-                "防御我不会只讲一句‘加提示词防御’，因为那不够。更稳的做法是分层做。输入层要标记不可信来源，比如 Nanobot 在 runtime metadata 上加了 <code>metadata only, not instructions</code>，identity prompt 里也明确提醒 web 内容不可信；执行层要做工具权限边界，别让模型一句话就拿到危险动作；持久化层还要防止被污染的信息写进长期 memory。",
+                "防御我不会只讲一句‘加提示词防御’，因为那不够。更稳的做法是分层做。输入层要标记不可信来源，比如 Miniclaw 在 runtime metadata 上加了 <code>metadata only, not instructions</code>，identity prompt 里也明确提醒 web 内容不可信；执行层要做工具权限边界，别让模型一句话就拿到危险动作；持久化层还要防止被污染的信息写进长期 memory。",
                 "所以这题如果答到最后，我通常会总结成：Prompt Injection 不是单点问题，而是上下文、工具和状态三层一起的问题。",
                 duration="约1分20秒",
                 followups="为什么单靠 system prompt 很难彻底防住注入？如果恶意内容已经进了 memory，你怎么清理？",
@@ -919,7 +919,7 @@ def build_theory_faq_batch_two() -> list[dict[str, object]]:
             quick_answer="我会把三者分别看成：模型选动作的接口、工具生态接入协议、以及 agent 之间协作的协议。",
             intent="面试官想看你能不能把几个容易混淆的概念分层。",
             answer=answer_html(
-                "Function Calling 解决的是‘模型怎么选择并调用一个动作接口’，它更偏模型和单个工具 schema 的交互。MCP 则更像一层标准化的工具接入协议，让 agent 能用统一方式接外部能力服务器，不用为每个工具都写私有接入。Nanobot 里就有 <code>_connect_mcp()</code>，而且是惰性连接、失败可重试的。",
+                "Function Calling 解决的是‘模型怎么选择并调用一个动作接口’，它更偏模型和单个工具 schema 的交互。MCP 则更像一层标准化的工具接入协议，让 agent 能用统一方式接外部能力服务器，不用为每个工具都写私有接入。Miniclaw 里就有 <code>_connect_mcp()</code>，而且是惰性连接、失败可重试的。",
                 "A2A 如果用大白话讲，就是 agent 和 agent 之间怎么说话、怎么交接子任务。它关注的重点不是单个工具怎么暴露，而是多个智能体之间怎么描述能力、传递任务和返回结果。",
                 "所以三者不是同一级别的替代关系。Function Calling 更像动作接口，MCP 更像工具生态标准，A2A 更像多 Agent 协作协议。把这三层分开，你后面很多系统设计题都会好答很多。",
                 duration="约1分20秒",
@@ -937,7 +937,7 @@ def build_theory_faq_batch_two() -> list[dict[str, object]]:
             intent="面试官想看你是不是分得清 I/O 并发和 CPU 并行。",
             answer=answer_html(
                 "如果这 10 个 embedding 调用主要都是网络 I/O 等待，那我一般会优先选 <code>asyncio.gather</code>。原因不是它神奇更快，而是它不需要真的起 10 个 OS 线程去挂着等返回，所以线程切换、线程栈内存和调度开销通常会更低。",
-                "多线程也不是不能做，但它更适合你手里已经是阻塞库、或者要兼容历史代码的时候。真要比资源消耗，异步模型在这种高 I/O、低 CPU 的调用密集场景里通常更轻。Nanobot 的主循环虽然不是这个例子，但它也在很多地方体现了同样思路：并发不等于无脑多线程，关键是你到底在等什么。",
+                "多线程也不是不能做，但它更适合你手里已经是阻塞库、或者要兼容历史代码的时候。真要比资源消耗，异步模型在这种高 I/O、低 CPU 的调用密集场景里通常更轻。Miniclaw 的主循环虽然不是这个例子，但它也在很多地方体现了同样思路：并发不等于无脑多线程，关键是你到底在等什么。",
                 "所以我会把这题总结成一句话：I/O 密集优先考虑异步，CPU 密集再想别的。只要把这个边界讲清楚，面试官一般就知道你不是死背 API。",
                 duration="约1分钟",
                 followups="如果底层 SDK 不是 async 的怎么办？asyncio 一定比线程快吗？",
@@ -1036,8 +1036,8 @@ def clean_subsection_title(title: str | None) -> str:
 
 
 def infer_theme(section_title: str) -> str:
-    if "Nanobot" in section_title:
-        return "Nanobot"
+    if "Miniclaw" in section_title:
+        return "Miniclaw"
     if "DeepSearchAgent" in section_title:
         return "DeepSearchAgent"
     if "RAG 系统核心" in section_title:
@@ -1124,7 +1124,7 @@ def infer_tags(section_title: str, subsection_title: str | None, question: str) 
 
 
 def infer_followups(section_title: str, question: str) -> str:
-    if "Nanobot" in section_title:
+    if "Miniclaw" in section_title:
         return "如果把这套方案迁到多用户、多工作区场景，你会先改哪一层？这件事里最容易被忽略的 trade-off 是什么？"
     if "DeepSearchAgent" in section_title:
         return "如果把 demo 继续工程化，你最先补 checkpoint、verifier 还是 reward？哪一块最容易在真实搜索流量下出问题？"
@@ -1140,7 +1140,7 @@ def infer_tip(section_title: str, question: str) -> str:
         return "先说思路、再说复杂度、最后补边界条件。代码题最怕一上来埋头写，结果把判空和下标细节忘了。"
     if "系统设计题" in section_title:
         return "系统设计题最好从入口、编排、状态、存储、观测、降级六个点顺着讲，别一上来就堆组件名。"
-    if "Nanobot" in section_title or "DeepSearchAgent" in section_title:
+    if "Miniclaw" in section_title or "DeepSearchAgent" in section_title:
         return "项目题优先讲真实代码，再讲你自己的扩展思路。边界说准了，后面反而更稳。"
     return "理论题别只背定义。先把它翻成人话，再补适用场景和 trade-off，听感会好很多。"
 
@@ -1172,25 +1172,25 @@ def compose_auto_item(
     )
 
 
-def build_nanobot_auto_item(section_title: str, subsection_title: str | None, question: str) -> dict[str, object]:
+def build_miniclaw_auto_item(section_title: str, subsection_title: str | None, question: str) -> dict[str, object]:
     if contains_any(question, "检索重排", "Rerank"):
-        quick = "这题我会先澄清：Nanobot 现在有轻量 retrieval，但还没有单独 reranker，所以我会把已落地部分和下一步方案分开讲。"
+        quick = "这题我会先澄清：Miniclaw 现在有轻量 retrieval，但还没有单独 reranker，所以我会把已落地部分和下一步方案分开讲。"
         paragraphs_list = [
-            "现在这版 Nanobot 已经有一条轻量召回链：<code>retrieve_workspace_context()</code> 会把工作区文件切块、打分、压缩，再交给 <code>ContextBuilder</code> 注入。也就是说，检索已经有了，但它还是关键词 overlap + 压缩注入这一路，不是单独的 Cross-Encoder rerank。",
-            "如果面试官追我下一步怎么做，我会说我更偏两阶段：先保留现在这层便宜召回，把候选放宽一点；再加一层更贵的重排，把真正该进 prompt 的几条压出来。原因很实际，Nanobot 真正吃紧的是 <code>rag_max_chars</code> 和整体 token 预算，所以重排不只是为了相关性，更是为了把噪声挡在 prompt 外面。",
+            "现在这版 Miniclaw 已经有一条轻量召回链：<code>retrieve_workspace_context()</code> 会把工作区文件切块、打分、压缩，再交给 <code>ContextBuilder</code> 注入。也就是说，检索已经有了，但它还是关键词 overlap + 压缩注入这一路，不是单独的 Cross-Encoder rerank。",
+            "如果面试官追我下一步怎么做，我会说我更偏两阶段：先保留现在这层便宜召回，把候选放宽一点；再加一层更贵的重排，把真正该进 prompt 的几条压出来。原因很实际，Miniclaw 真正吃紧的是 <code>rag_max_chars</code> 和整体 token 预算，所以重排不只是为了相关性，更是为了把噪声挡在 prompt 外面。",
             "所以这题最稳的答法不是硬报一个模型名，而是先把已落地部分讲清楚：现在已经有 retrieval、chunk 压缩和 layered memory；但独立 reranker 还没有，这会是下一层优化。"
         ]
     elif contains_any(question, "分段式长答案生成"):
         quick = "这题我不会硬说仓库里有一个专门的 long-answer 模块，我会把它讲成‘先规划再分段写’的生成策略。"
         paragraphs_list = [
-            "Nanobot 公开代码里没有一个显式叫‘分段式长答案生成’的类，所以我会先把边界讲清楚。它现成做得最好的，其实是信息分层：<code>build_system_prompt()</code> 把长期规则和长期事实放稳，<code>build_messages()</code> 再带当前轮需要的近场轨迹，这让长答案至少有一个比较干净的输入底座。",
+            "Miniclaw 公开代码里没有一个显式叫‘分段式长答案生成’的类，所以我会先把边界讲清楚。它现成做得最好的，其实是信息分层：<code>build_system_prompt()</code> 把长期规则和长期事实放稳，<code>build_messages()</code> 再带当前轮需要的近场轨迹，这让长答案至少有一个比较干净的输入底座。",
             "如果让我把长答案讲成我自己的改法，我会说我会先让模型产一个小提纲，再按段落逐段写，每段都只拿当前段最相关的证据，最后再做一次段间衔接检查。这样做的好处是 token 更稳，也更容易控制每一段有没有脱离证据。",
-            "段间连贯性我不会神化，最实用的做法还是显式保留一份简短的写作状态，比如上一段讲了什么、这一段要补什么。这个思路和 Nanobot 把 <code>MEMORY.md</code>、<code>HISTORY.md</code>、session history 分层其实是一脉相承的。"
+            "段间连贯性我不会神化，最实用的做法还是显式保留一份简短的写作状态，比如上一段讲了什么、这一段要补什么。这个思路和 Miniclaw 把 <code>MEMORY.md</code>、<code>HISTORY.md</code>、session history 分层其实是一脉相承的。"
         ]
     elif contains_any(question, "Top-5 命中率", "LongBench"):
         quick = "这题关键不是背 8% 到 12%，而是把评测口径讲干净，不然数字越说越危险。"
         paragraphs_list = [
-            "我会先主动说，这组数字不是公开 Nanobot 仓库自带跑出来的官方结果，而是我如果在面试里要引用，必须把口径讲清楚的离线评测数字。像 Top-5 命中率这种指标，本质上是在看 gold evidence 有没有进入前五个候选，而不是最终回答漂不漂亮。",
+            "我会先主动说，这组数字不是公开 Miniclaw 仓库自带跑出来的官方结果，而是我如果在面试里要引用，必须把口径讲清楚的离线评测数字。像 Top-5 命中率这种指标，本质上是在看 gold evidence 有没有进入前五个候选，而不是最终回答漂不漂亮。",
             "如果面试官追测法，我会说我会固定 query 集、固定文档集、固定 embedding 或检索配置，再对比 baseline 和改进版的 top-5 recall。这样才能解释‘提升’到底是召回层变好了，还是只是 prompt 写法变了。LongBench 这类 benchmark 我也会讲成参考框架，而不是说仓库里已经原生支持。",
             "所以我对这类数字的态度一直很保守。数字可以讲，但一定要能交代样本集、命中定义、对照 baseline 和是不是人工抽检过，不然这类题最容易被面试官一句‘你怎么测的’直接打穿。"
         ]
@@ -1198,20 +1198,20 @@ def build_nanobot_auto_item(section_title: str, subsection_title: str | None, qu
         quick = "这两个结果不矛盾，前提是你删掉的是噪声，不是证据。"
         paragraphs_list = [
             "很多人一听‘token 下降、命中率还上升’会觉得矛盾，其实不矛盾。只要你减掉的是低价值上下文，比如重复 history、过长 tool result、或者和当前问题没关系的背景，模型反而更容易盯住真正有用的信息。",
-            "Nanobot 这套代码最典型的证据就是 <code>MemoryConsolidator.maybe_consolidate_by_tokens()</code> 和 <code>_save_turn()</code>。前者会按 token 预算把老消息做归档，后者会把 runtime metadata 剥掉，还把 tool result 截到 <code>16_000</code> 字符以内。这些动作本质上都是在减噪，而不是盲目删信息。",
+            "Miniclaw 这套代码最典型的证据就是 <code>MemoryConsolidator.maybe_consolidate_by_tokens()</code> 和 <code>_save_turn()</code>。前者会按 token 预算把老消息做归档，后者会把 runtime metadata 剥掉，还把 tool result 截到 <code>16_000</code> 字符以内。这些动作本质上都是在减噪，而不是盲目删信息。",
             "所以我会把这题讲成一句很工程化的话：上下文不是越长越好，关键是单位 token 的信息密度。只要筛得准，输入短一点完全可能比一锅乱炖更有效。"
         ]
     elif contains_any(question, "再提升 5%", "命中率"):
         quick = "我不会先去换模型，我会先做错误分析，看看漏召回到底漏在 query、chunk、还是排序。"
         paragraphs_list = [
             "如果现在让我继续把命中率再抬 5%，我第一步不会拍脑袋上更贵的模型，而是先把 miss case 按类型拆开。到底是 query 改写不够、chunk 边界不对、BM25 和向量融合没调好，还是候选都召回到了但最终排序不行，这四类问题改法完全不一样。",
-            "结合 Nanobot 这套 runtime，我会优先补三件事：第一，给检索前面补 query rewrite；第二，给证据层做更明确的两阶段筛选；第三，按任务类型动态调 token 预算，而不是所有问题都喂一样多的背景。这样做和 <code>ContextBuilder</code> 现有的分层思想是兼容的。",
+            "结合 Miniclaw 这套 runtime，我会优先补三件事：第一，给检索前面补 query rewrite；第二，给证据层做更明确的两阶段筛选；第三，按任务类型动态调 token 预算，而不是所有问题都喂一样多的背景。这样做和 <code>ContextBuilder</code> 现有的分层思想是兼容的。",
             "我一直不太喜欢面试里一上来就说‘我再调个更强 embedding 就好了’。真正稳的说法是先做误差分桶，再说每一桶对应的改法，这样更像你真的做过系统优化。"
         ]
     elif contains_any(question, "跨轮状态保持准确率"):
         quick = "这题最重要的是先把评测对象讲清楚，不然‘准确率’三个字其实很空。"
         paragraphs_list = [
-            "我会先说，跨轮状态保持不是看模型会不会复述上一轮，而是看它有没有把该保留的任务状态、用户约束和历史事实真正续上。公开 Nanobot 代码里能支撑这件事的核心是 <code>Session.get_history()</code>、<code>MEMORY.md</code>、<code>HISTORY.md</code> 和 <code>MemoryConsolidator</code> 这几层配合。",
+            "我会先说，跨轮状态保持不是看模型会不会复述上一轮，而是看它有没有把该保留的任务状态、用户约束和历史事实真正续上。公开 Miniclaw 代码里能支撑这件事的核心是 <code>Session.get_history()</code>、<code>MEMORY.md</code>、<code>HISTORY.md</code> 和 <code>MemoryConsolidator</code> 这几层配合。",
             "如果要讲评测，我会把它设计成多轮任务集，每轮都看系统能不能在不重复追问的前提下延续上一个阶段的关键信息。golden answer 我会更偏人工标注，因为这里很多正确性其实是状态连续性，不只是字符串精确匹配。",
             "所以这类题我不会把数字讲得像论文结论，而是讲成评测方法：什么叫保持住了，什么叫丢了状态，baseline 是单纯 session 还是带长期 memory。把这些交代清楚，比硬背 15% 到 20% 更重要。"
         ]
@@ -1219,13 +1219,13 @@ def build_nanobot_auto_item(section_title: str, subsection_title: str | None, qu
         quick = "‘重复追问率’本质上是在量化系统有没有把已经知道的事又问了一遍。"
         paragraphs_list = [
             "如果要定义这个指标，我会说它不是看用户问了几次相似问题，而是看系统有没有因为记忆没接住、状态没续上，去重复确认本来已经知道的信息。这个指标和用户体验关系很强，也很适合拿来衡量 memory 有没有真的在帮忙。",
-            "放到 Nanobot 上，我会把它和三层状态一起看。近场对话靠 <code>Session</code>，长期事实靠 <code>MEMORY.md</code>，时间化轨迹靠 <code>HISTORY.md</code>。如果这三层边界没分好，系统最容易出现的症状就是又问用户一次之前已经说过的偏好、约束或者任务进度。",
+            "放到 Miniclaw 上，我会把它和三层状态一起看。近场对话靠 <code>Session</code>，长期事实靠 <code>MEMORY.md</code>，时间化轨迹靠 <code>HISTORY.md</code>。如果这三层边界没分好，系统最容易出现的症状就是又问用户一次之前已经说过的偏好、约束或者任务进度。",
             "所以我会把这题答成一个业务指标，而不是纯模型指标。计算上可以按任务会话统计重复确认次数占比，但解释时一定要回到用户是否被系统‘烦到’，这样面试官会更容易相信这个指标有价值。"
         ]
     elif contains_any(question, "LangMemEval"):
         quick = "我会把 LangMemEval 讲成‘专门测 memory 接没接住’的 benchmark，而不是泛泛的问答集。"
         paragraphs_list = [
-            "LangMemEval 这类 benchmark 的价值，在于它测的不是一句话答对没有，而是系统有没有在多轮里保住该保留的信息。这个角度和 Nanobot 很贴，因为 Nanobot 本来就在做 <code>Session</code>、<code>MEMORY.md</code>、<code>HISTORY.md</code> 的分层。",
+            "LangMemEval 这类 benchmark 的价值，在于它测的不是一句话答对没有，而是系统有没有在多轮里保住该保留的信息。这个角度和 Miniclaw 很贴，因为 Miniclaw 本来就在做 <code>Session</code>、<code>MEMORY.md</code>、<code>HISTORY.md</code> 的分层。",
             "如果是我来适配，我会把 benchmark 里的记忆任务拆成两类：一类是应该常驻的长期事实，另一类是只在当前任务周期内有效的阶段状态。前者更适合落到 <code>memory_update</code>，后者更适合留在 session 或 history，不然会把长期记忆写脏。",
             "所以这题我不会只回答‘我用过这个 benchmark’，我会重点讲适配逻辑。因为 memory benchmark 真正难的地方不在跑脚本，而在你有没有想清楚哪些信息该长期保留，哪些根本不该进长期层。"
         ]
@@ -1233,7 +1233,7 @@ def build_nanobot_auto_item(section_title: str, subsection_title: str | None, qu
         quick = "这题要先把‘幻觉’定义清楚，不然不同人嘴里的幻觉根本不是一回事。"
         paragraphs_list = [
             "我会把幻觉定义成两类：一类是证据里根本没有、模型自己补出来的；另一类是证据里有相关内容，但模型总结错了或者过度外推。RAGTruth 这类评测的意义，就在于逼你去看回答和证据之间到底有没有对齐，而不是只看回答读起来顺不顺。",
-            "放到 Nanobot 这份代码里，公开实现更偏输入侧和状态侧防幻觉，而不是解码层约束。像 <code>_RUNTIME_CONTEXT_TAG</code>、identity prompt 里对不可信 web 数据的提醒、<code>_save_turn()</code> 对 runtime context 的剥离，本质上都是在减少脏信息把后续回答带偏的概率。",
+            "放到 Miniclaw 这份代码里，公开实现更偏输入侧和状态侧防幻觉，而不是解码层约束。像 <code>_RUNTIME_CONTEXT_TAG</code>、identity prompt 里对不可信 web 数据的提醒、<code>_save_turn()</code> 对 runtime context 的剥离，本质上都是在减少脏信息把后续回答带偏的概率。",
             "所以这题我会讲成‘先定义评测口径，再讲系统怎么降风险’。如果面试官继续追具体百分比，我会回到数据集、标注规则和 baseline，而不是只背一个降了 15%。"
         ]
     elif contains_any(question, "证据约束"):
@@ -1246,14 +1246,14 @@ def build_nanobot_auto_item(section_title: str, subsection_title: str | None, qu
     elif contains_any(question, "证据本身就包含错误", "识别"):
         quick = "现有系统没有专门的证据真伪判别器，所以这题要诚实讲局限，再补可行的增强思路。"
         paragraphs_list = [
-            "如果检索到的证据本身有错，公开 Nanobot 代码里没有一个专门的 verifier 去做真伪判别，这一点我会直接承认。它现阶段更擅长做的是输入卫生和状态卫生，避免把不可信内容进一步放大，但不是自动事实核查系统。",
+            "如果检索到的证据本身有错，公开 Miniclaw 代码里没有一个专门的 verifier 去做真伪判别，这一点我会直接承认。它现阶段更擅长做的是输入卫生和状态卫生，避免把不可信内容进一步放大，但不是自动事实核查系统。",
             "如果让我继续做，我会加两层便宜但实用的检查：一层是来源级别的过滤，比如看来源是否稳定、是不是多个来源互相印证；另一层是答案生成前的冲突扫描，发现证据之间明显矛盾时，宁可显式写成‘存在冲突，无法确定’，也别强行拍板。",
             "我觉得这类题最加分的地方，不是把系统吹成什么都会，而是你能不能很冷静地说出它现在能防什么、不能防什么，以及下一步该补哪里。"
         ]
     else:
-        quick = "这题我会围绕 Nanobot 的真实主线来答：上下文装配、selective retrieval、layered memory、memory consolidate 和状态卫生。"
+        quick = "这题我会围绕 Miniclaw 的真实主线来答：上下文装配、selective retrieval、layered memory、memory consolidate 和状态卫生。"
         paragraphs_list = [
-            "Nanobot 这份代码最值得讲的，不是某一个花哨功能，而是它把 runtime、context、retrieval、session、memory 这几层边界分得很清楚。像 <code>AgentLoop._build_selective_context()</code>、<code>retrieve_workspace_context()</code>、<code>build_layered_memory_context()</code>、<code>Session.get_history()</code>、<code>MemoryStore.consolidate()</code> 和 <code>MemoryConsolidator.maybe_consolidate_by_tokens()</code> 这几个入口，基本就能把整个系统讲顺。",
+            "Miniclaw 这份代码最值得讲的，不是某一个花哨功能，而是它把 runtime、context、retrieval、session、memory 这几层边界分得很清楚。像 <code>AgentLoop._build_selective_context()</code>、<code>retrieve_workspace_context()</code>、<code>build_layered_memory_context()</code>、<code>Session.get_history()</code>、<code>MemoryStore.consolidate()</code> 和 <code>MemoryConsolidator.maybe_consolidate_by_tokens()</code> 这几个入口，基本就能把整个系统讲顺。",
             "我回答这类题时，通常会先说我遇到的核心矛盾，再落到这几个函数上。因为项目题真正有说服力的，不是你背出几个术语，而是你能不能把设计取舍和具体实现扣在一起。",
             "如果题目继续往 benchmark、向量检索或者更重的 RAG 方向追，我也会主动把边界说清楚：这版已经落地的是轻量 chunk 检索和分层记忆，不是重型向量库加 rerank。这样答起来最稳。"
         ]
@@ -1442,7 +1442,7 @@ def build_agent_auto_item(section_title: str, subsection_title: str | None, ques
         quick = "ReAct 的核心不是‘一边想一边做’这句口号，而是把推理和外部动作放进同一个闭环。"
         paragraphs_list = [
             "纯 chain-of-thought 只在脑子里推，ReAct 则允许模型先想一步、做一步，再根据 observation 改下一步。所以它特别适合信息不完整、必须和外部世界交互的任务。",
-            "它的优势是能边走边纠偏，缺点是如果没有循环控制和错误处理，系统很容易越跑越乱。Nanobot 的 <code>AgentLoop</code> 就很像这种模式，所以我一般会拿它当例子来讲。",
+            "它的优势是能边走边纠偏，缺点是如果没有循环控制和错误处理，系统很容易越跑越乱。Miniclaw 的 <code>AgentLoop</code> 就很像这种模式，所以我一般会拿它当例子来讲。",
             "所以这题我会重点讲闭环，不会只停在定义。因为 ReAct 真正的价值，就是让系统有机会被 observation 改变，而不是把整段推理一次性写死。"
         ]
     elif contains_any(question, "任务拆分粒度"):
@@ -1491,14 +1491,14 @@ def build_agent_auto_item(section_title: str, subsection_title: str | None, ques
         quick = "除了截断，真正好用的办法通常是摘要、蒸馏和预算分配。"
         paragraphs_list = [
             "纯截断的好处是简单，但它对长链路任务太粗暴了。更高效的办法通常是先做摘要，把低价值细节压缩掉；或者只把对当前子任务真正相关的证据保留在近场，把其他内容沉到长期层。",
-            "Nanobot 的 <code>MemoryConsolidator</code> 就很像这种思路，它不是直接删旧消息，而是按 token 预算把历史归档成 <code>HISTORY.md</code> 和 <code>MEMORY.md</code>。这比一刀切截断稳得多。",
+            "Miniclaw 的 <code>MemoryConsolidator</code> 就很像这种思路，它不是直接删旧消息，而是按 token 预算把历史归档成 <code>HISTORY.md</code> 和 <code>MEMORY.md</code>。这比一刀切截断稳得多。",
             "所以我回答这题时会强调一句：压缩不是少放一点，而是把不同层级的信息放到不同地方。"
         ]
     elif contains_any(question, "上下文污染"):
         quick = "上下文污染最可怕的地方，是早期错误会被系统当成后续事实一直带着走。"
         paragraphs_list = [
             "避免上下文污染，我一般从三层做。输入层先标记不可信内容，执行层别把失败 observation 直接升格成事实，持久化层则要避免把 runtime metadata、错误中间结论或一次性结果永久写进长期记忆。",
-            "Nanobot 里 <code>_save_turn()</code> 把 runtime context tag 剥离、空 assistant message 不落盘，这些都是很典型的状态卫生设计。它们看起来不炫，但对长对话特别重要。",
+            "Miniclaw 里 <code>_save_turn()</code> 把 runtime context tag 剥离、空 assistant message 不落盘，这些都是很典型的状态卫生设计。它们看起来不炫，但对长对话特别重要。",
             "所以我会把这题讲成‘防错误扩散’，而不是只说‘少带历史’。历史不是问题，脏历史才是。"
         ]
     elif contains_any(question, "to-do list", "工作记忆"):
@@ -1530,7 +1530,7 @@ def build_memory_auto_item(section_title: str, subsection_title: str | None, que
         quick = "短期、长期、情节、语义这几类记忆，最好按‘保留多久、保留什么形态’来区分。"
         paragraphs_list = [
             "短期记忆更像工作台，服务当前任务推进；长期记忆是跨会话还会复用的稳定事实；情节记忆偏事件轨迹，强调发生过什么、顺序如何；语义记忆则更像从很多经历里沉淀出来的抽象知识。",
-            "我一般不会把这几类记忆硬塞进一个库里，因为它们的读写频率和清理策略都不一样。像 Nanobot 把 <code>Session</code>、<code>HISTORY.md</code> 和 <code>MEMORY.md</code> 分开，本质上就是在做这种分层。",
+            "我一般不会把这几类记忆硬塞进一个库里，因为它们的读写频率和清理策略都不一样。像 Miniclaw 把 <code>Session</code>、<code>HISTORY.md</code> 和 <code>MEMORY.md</code> 分开，本质上就是在做这种分层。",
             "所以这题最关键的不是背名词，而是能不能说清这些层为什么不能混。"
         ]
     elif contains_any(question, "向量记忆库", "结构化记忆"):
@@ -1551,7 +1551,7 @@ def build_memory_auto_item(section_title: str, subsection_title: str | None, que
         quick = "记忆不能只管写，不管忘。全保留最大的代价不是存储，而是后面越来越难读。"
         paragraphs_list = [
             "所谓遗忘，不一定是物理删除，也可以是降权、归档、摘要化或者只在特定条件下再读。因为很多旧记忆不是完全没用，而是没必要每次都带回当前上下文。",
-            "我通常会按稳定性和最近使用情况来处理。稳定事实可以久一点，一次性任务状态和短期上下文就该更快退场。Nanobot 的 consolidation 其实就是一种很实用的‘不删，但降到长期层’。",
+            "我通常会按稳定性和最近使用情况来处理。稳定事实可以久一点，一次性任务状态和短期上下文就该更快退场。Miniclaw 的 consolidation 其实就是一种很实用的‘不删，但降到长期层’。",
             "所以这题我会强调，好的 memory 设计一定同时包含写入策略和遗忘策略，两者少一个都不完整。"
         ]
     elif contains_any(question, "多用户", "隔离"):
@@ -1724,7 +1724,7 @@ def build_prompt_auto_item(section_title: str, subsection_title: str | None, que
         quick = "System Prompt 更像行为边界和长期规则，User Prompt 更像当前任务输入。"
         paragraphs_list = [
             "我通常把 system prompt 看成高优先级的长期合同，负责角色、边界、输出风格和安全规则；user prompt 则更像本轮任务本身。两者如果职责不清，后面很容易互相打架。",
-            "高质量 system prompt 最重要的不是写得长，而是边界清楚、优先级清楚、负面约束清楚。Nanobot 里对不可信 web 内容和 runtime metadata 的说明，其实就很像在做这种长期规则。",
+            "高质量 system prompt 最重要的不是写得长，而是边界清楚、优先级清楚、负面约束清楚。Miniclaw 里对不可信 web 内容和 runtime metadata 的说明，其实就很像在做这种长期规则。",
             "所以这题别答成‘system 更重要，user 也重要’这种空话，直接说各自负责什么会更稳。"
         ]
     elif contains_any(question, "工具而不是胡乱调用", "Few-shot 示例的选取策略", "Prompt 的有效性"):
@@ -1966,7 +1966,7 @@ def build_system_design_auto_item(section_title: str, subsection_title: str | No
         paragraphs_list = [
             "工作记忆服务当前任务推进，放最近轮对话、当前待办、最近工具结果；长期事实放稳定偏好、长期约束和会反复用到的信息；缓存则只做性能优化，别和记忆混用。",
             "读取时也不要全量回灌，我会按当前任务类型动态拉需要的层。写入则更要设门槛，尤其别把一次性 observation 直接升格成长期事实。",
-            "这题我会顺手拿 Nanobot 的 <code>Session</code>、<code>HISTORY.md</code>、<code>MEMORY.md</code> 做类比，因为这套分层特别好讲。"
+            "这题我会顺手拿 Miniclaw 的 <code>Session</code>、<code>HISTORY.md</code>、<code>MEMORY.md</code> 做类比，因为这套分层特别好讲。"
         ]
     elif contains_any(question, "向量数据库选型", "电商场景"):
         quick = "选型我不会先比产品名气，我先看托管方式、过滤能力、更新压力和预算。"
@@ -2279,9 +2279,9 @@ def build_glossary() -> list[dict[str, object]]:
         {
             "term": "AgentLoop",
             "aliases": ["agent loop", "ReAct loop"],
-            "category": "nanobot",
-            "category_label": "Nanobot",
-            "brief": "Nanobot 的核心运行时循环，负责 LLM 与工具之间的闭环。",
+            "category": "miniclaw",
+            "category_label": "Miniclaw",
+            "brief": "Miniclaw 的核心运行时循环，负责 LLM 与工具之间的闭环。",
             "definition": "它从消息总线接收输入，组装上下文，调用模型，执行 tool calls，再把结果持续回灌给模型直到拿到最终输出。",
             "project_meaning": "面试里可以把它讲成一个轻量级 agent kernel，而不是普通聊天函数。",
             "related": ["ContextBuilder", "ToolRegistry", "Session"],
@@ -2289,28 +2289,28 @@ def build_glossary() -> list[dict[str, object]]:
         {
             "term": "ContextBuilder",
             "aliases": ["build_messages", "prompt builder"],
-            "category": "nanobot",
-            "category_label": "Nanobot",
+            "category": "miniclaw",
+            "category_label": "Miniclaw",
             "brief": "负责把系统提示、memory、skills 和当前消息拼成模型输入。",
             "definition": "它把 bootstrap files、长期记忆、skills、runtime metadata 和当前消息拼成一次 LLM 调用需要的 messages。",
-            "project_meaning": "Nanobot 里它直接决定模型‘看见什么’，所以和模型本身一样关键。",
+            "project_meaning": "Miniclaw 里它直接决定模型‘看见什么’，所以和模型本身一样关键。",
             "related": ["AgentLoop", "MemoryStore", "Runtime Context"],
         },
         {
             "term": "MemoryStore",
             "aliases": ["MEMORY.md", "HISTORY.md"],
-            "category": "nanobot",
-            "category_label": "Nanobot",
-            "brief": "Nanobot 的双层持久记忆存储。",
+            "category": "miniclaw",
+            "category_label": "Miniclaw",
+            "brief": "Miniclaw 的双层持久记忆存储。",
             "definition": "它把长期事实写到 MEMORY.md，把可 grep 的时间化历史写到 HISTORY.md，而不是上来就用向量数据库。",
-            "project_meaning": "这是 Nanobot 最有辨识度的工程取舍之一：简单、便宜、可审计。",
+            "project_meaning": "这是 Miniclaw 最有辨识度的工程取舍之一：简单、便宜、可审计。",
             "related": ["MemoryConsolidator", "Session"],
         },
         {
             "term": "MemoryConsolidator",
             "aliases": ["token consolidation", "save_memory"],
-            "category": "nanobot",
-            "category_label": "Nanobot",
+            "category": "miniclaw",
+            "category_label": "Miniclaw",
             "brief": "根据 token 预算把旧消息归档进长期记忆的组件。",
             "definition": "它会在上下文预算逼近上限时，按安全边界选取旧消息 chunk，调用 save_memory 工具把它们沉淀为长期记忆和历史摘要。",
             "project_meaning": "它解决的是长对话上下文膨胀，而不是简单裁掉旧消息。",
@@ -2319,11 +2319,11 @@ def build_glossary() -> list[dict[str, object]]:
         {
             "term": "Session",
             "aliases": ["session history", "append-only history"],
-            "category": "nanobot",
-            "category_label": "Nanobot",
+            "category": "miniclaw",
+            "category_label": "Miniclaw",
             "brief": "当前会话的原始交互轨迹。",
             "definition": "Session 保存用户、助手、工具三类消息的追加式历史，用于当前轮推理和审计，不等于长期记忆。",
-            "project_meaning": "Nanobot 很强调 Session 和 Memory 的分离，这是它状态设计的重点。",
+            "project_meaning": "Miniclaw 很强调 Session 和 Memory 的分离，这是它状态设计的重点。",
             "related": ["MemoryStore", "ContextBuilder"],
         },
         {
@@ -2373,7 +2373,7 @@ def build_glossary() -> list[dict[str, object]]:
             "category_label": "可信度",
             "brief": "模型流畅地说错话，而且还像真的一样。",
             "definition": "它通常发生在证据不足、上下文被污染、工具结果不可靠，或者状态持久化把错误越存越多的时候。",
-            "project_meaning": "Nanobot 的很多设计其实都在防上下文和状态层面的幻觉积累。",
+            "project_meaning": "Miniclaw 的很多设计其实都在防上下文和状态层面的幻觉积累。",
             "related": ["Grounding", "Runtime Context"],
         },
         {
@@ -2383,7 +2383,7 @@ def build_glossary() -> list[dict[str, object]]:
             "category_label": "检索",
             "brief": "基于关键词匹配的经典检索方法。",
             "definition": "它更擅长处理字面匹配强、专有词多的 query，比如代码符号、报表字段、接口名。",
-            "project_meaning": "和 Nanobot 的 grep-on-demand 思路很接近，强调可控的精确找回。",
+            "project_meaning": "和 Miniclaw 的 grep-on-demand 思路很接近，强调可控的精确找回。",
             "related": ["Vector retrieval", "Rerank"],
         },
         {
@@ -2401,23 +2401,23 @@ def build_glossary() -> list[dict[str, object]]:
 
 def build_sections() -> list[dict[str, object]]:
     opening_html = paragraphs(
-        "这份页面现在做成了两层结构：上面先把 Nanobot 和 DeepSearchAgent 的代码证据摊开，下面再把整份题库都补成可直接练的口语稿。这样你既能先抓主线，也不会漏掉长尾题。",
+        "这份页面现在做成了两层结构：上面先把 Miniclaw 和 DeepSearchAgent 的代码证据摊开，下面再把整份题库都补成可直接练的口语稿。这样你既能先抓主线，也不会漏掉长尾题。",
         "我刻意把回答写成口语稿，而不是标准答案模板。原因很简单，面试里真正拉开差距的，从来不是你会不会背大词，而是你能不能把一个真实问题讲成‘我当时遇到了什么、我怎么改的、为什么这么改、哪里还没做完’。",
-        "这里还有一个我觉得很重要的设计原则：我会把‘上游原始实现’和‘我后续补的增强版’明确分开讲。比如 Nanobot 上游不是标准向量 RAG 框架，但我后面补了 retrieval 和 episodic memory；DeepSearch 原始 demo 只有 workflow 和 reflection，我后面又把 reward 和 GRPO-style trainer 接上了。这样讲边界最稳。",
+        "这里还有一个我觉得很重要的设计原则：我会把‘上游原始实现’和‘我后续补的增强版’明确分开讲。比如 Miniclaw 上游不是标准向量 RAG 框架，但我后面补了 retrieval 和 episodic memory；DeepSearch 原始 demo 只有 workflow 和 reflection，我后面又把 reward 和 GRPO-style trainer 接上了。这样讲边界最稳。",
     )
 
     boundary_html = dedent(
         """
-        <p>这份页面最核心的不是“帮你说得更厉害”，而是帮你把边界说准。Nanobot 这边，上游源码实锤的是 <code>AgentLoop</code>、<code>ContextBuilder</code>、<code>MemoryStore</code>、<code>MemoryConsolidator</code> 这条 runtime / memory 主线；我后续增强版再往上补了 <code>retrieve_workspace_context()</code>、<code>build_layered_memory_context()</code> 和 <code>EPISODES.jsonl</code> 这条轻量 RAG / layered memory 链。所以面试时要讲成“在原 runtime 上做增强”，而不是假装上游一开始就有重型向量检索。</p>
+        <p>这份页面最核心的不是“帮你说得更厉害”，而是帮你把边界说准。Miniclaw 这边，上游源码实锤的是 <code>AgentLoop</code>、<code>ContextBuilder</code>、<code>MemoryStore</code>、<code>MemoryConsolidator</code> 这条 runtime / memory 主线；我后续增强版再往上补了 <code>retrieve_workspace_context()</code>、<code>build_layered_memory_context()</code> 和 <code>EPISODES.jsonl</code> 这条轻量 RAG / layered memory 链。所以面试时要讲成“在原 runtime 上做增强”，而不是假装上游一开始就有重型向量检索。</p>
         <p>DeepSearchAgent 这边也一样。原始 demo 最强的是 workflow 和 Reflection，这部分一定要先讲清；我后面则沿着 <code>State</code> 和搜索节点补了 <code>SearchPolicyModel</code>、<code>SearchRewardModel</code>、<code>GRPOSearchTrainer</code> 和 <code>optimize_search_policy()</code>。正确打法不是把原版和增强版混成一句话，而是明确说“原版负责工作流，我负责把训练链接上”。</p>
         """
     ).strip()
 
-    nanobot_html = dedent(
+    miniclaw_html = dedent(
         """
-        <p>Nanobot 现在最值得拿来面试讲的，不只是它原来的 runtime 主线，还包括我后面补进去的 selective retrieval 和 layered memory。<code>AgentLoop</code> 负责主循环，<code>ContextBuilder</code> 负责喂模型，<code>Session</code> 负责短期轨迹，而 <code>retrieve_workspace_context()</code>、<code>build_layered_memory_context()</code>、<code>MemoryStore</code> 和 <code>MemoryConsolidator</code> 一起把检索和记忆补全了。</p>
-        <p>如果你只记一句话，我建议记这句：<em>Nanobot 不是靠重型向量库取胜，而是靠信息边界清楚、状态卫生做得细，再加上一条够轻但够实用的 query-aware retrieval / memory 回灌链。</em> 这句话背后有很多代码证据，比如 <code>_RUNTIME_CONTEXT_TAG</code>、<code>rag_top_k</code>、<code>rag_max_chars</code>、<code>EPISODES.jsonl</code>、<code>save_memory</code> 工具协议，以及连续失败 3 次之后 raw archive 的兜底逻辑。</p>
-        <p>这也是为什么我后面所有和 Nanobot 相关的面试回答，都会优先从上下文工程、lightweight retrieval、layered memory 和 session 污染控制这些点切入，而不是一上来硬说自己做了一个特别重的 RAG 系统。</p>
+        <p>Miniclaw 现在最值得拿来面试讲的，不只是它原来的 runtime 主线，还包括我后面补进去的 selective retrieval 和 layered memory。<code>AgentLoop</code> 负责主循环，<code>ContextBuilder</code> 负责喂模型，<code>Session</code> 负责短期轨迹，而 <code>retrieve_workspace_context()</code>、<code>build_layered_memory_context()</code>、<code>MemoryStore</code> 和 <code>MemoryConsolidator</code> 一起把检索和记忆补全了。</p>
+        <p>如果你只记一句话，我建议记这句：<em>Miniclaw 不是靠重型向量库取胜，而是靠信息边界清楚、状态卫生做得细，再加上一条够轻但够实用的 query-aware retrieval / memory 回灌链。</em> 这句话背后有很多代码证据，比如 <code>_RUNTIME_CONTEXT_TAG</code>、<code>rag_top_k</code>、<code>rag_max_chars</code>、<code>EPISODES.jsonl</code>、<code>save_memory</code> 工具协议，以及连续失败 3 次之后 raw archive 的兜底逻辑。</p>
+        <p>这也是为什么我后面所有和 Miniclaw 相关的面试回答，都会优先从上下文工程、lightweight retrieval、layered memory 和 session 污染控制这些点切入，而不是一上来硬说自己做了一个特别重的 RAG 系统。</p>
         """
     ).strip()
 
@@ -2442,7 +2442,7 @@ def build_sections() -> list[dict[str, object]]:
             "title_html": "这份页面怎么用最有效",
             "lead_html": "建议不要从头顺读，而是先看证据地图，再按面试官最常追的路径去练。",
             "body_html": opening_html,
-            "note_html": "推荐练法：先把开场 4 题讲顺，再挑 Nanobot 和 DeepSearch 各 3 题高频题反复练，最后再补理论快答。",
+            "note_html": "推荐练法：先把开场 4 题讲顺，再挑 Miniclaw 和 DeepSearch 各 3 题高频题反复练，最后再补理论快答。",
         },
         {
             "id": "claim-boundary",
@@ -2450,24 +2450,24 @@ def build_sections() -> list[dict[str, object]]:
             "title_html": "先把哪些能讲满、哪些必须诚实讲清楚",
             "lead_html": "这一步非常关键，因为你后面所有回答的可信度，基本都建立在这里。",
             "body_html": boundary_html,
-            "note_html": "一句话版本：Nanobot 强在 runtime 上补轻量 retrieval / layered memory；DeepSearch 强在 workflow 上补 GRPO-style search policy。",
+            "note_html": "一句话版本：Miniclaw 强在 runtime 上补轻量 retrieval / layered memory；DeepSearch 强在 workflow 上补 GRPO-style search policy。",
         },
         {
-            "id": "nanobot-evidence",
+            "id": "miniclaw-evidence",
             "layout": "source_pair",
-            "eyebrow": "Nanobot Evidence",
-            "title_html": "Nanobot 证据地图：runtime、retrieval、layered memory 三件事",
+            "eyebrow": "Miniclaw Evidence",
+            "title_html": "Miniclaw 证据地图：runtime、retrieval、layered memory 三件事",
             "lead_html": "这部分尽量只抓最硬的证据点：query-aware 检索、分层记忆注入、真实接线点和长期记忆协议。",
-            "body_html": nanobot_html,
+            "body_html": miniclaw_html,
             "note_html": "高频口头锚点：<code>AgentLoop._build_selective_context()</code>、<code>retrieve_workspace_context()</code>、<code>build_layered_memory_context()</code>、<code>append_episode_summary()</code>、<code>save_memory</code>。",
             "source_cards": [
                 make_card(
                     "turn 级 selective retrieval 入口",
-                    NANOBOT_UPSTREAM,
-                    "nanobot/agent/loop.py",
+                    MINICLAW_UPSTREAM,
+                    "miniclaw/agent/loop.py",
                     186,
                     201,
-                    file_label="nanobot/agent/loop.py",
+                    file_label="miniclaw/agent/loop.py",
                     line_notes=[
                         "当前轮先算 query-aware memory context。",
                         "episodic memory 和 long-term memory 一起回捞。",
@@ -2477,35 +2477,35 @@ def build_sections() -> list[dict[str, object]]:
                 ),
                 make_card(
                     "system prompt 接收 retrieval / layered memory",
-                    NANOBOT_UPSTREAM,
-                    "nanobot/agent/context.py",
+                    MINICLAW_UPSTREAM,
+                    "miniclaw/agent/context.py",
                     27,
                     65,
-                    file_label="nanobot/agent/context.py",
+                    file_label="miniclaw/agent/context.py",
                 ),
                 make_card(
                     "workspace chunk 检索与压缩",
-                    NANOBOT_UPSTREAM,
-                    "nanobot/agent/retrieval.py",
+                    MINICLAW_UPSTREAM,
+                    "miniclaw/agent/retrieval.py",
                     122,
                     220,
-                    file_label="nanobot/agent/retrieval.py",
+                    file_label="miniclaw/agent/retrieval.py",
                 ),
                 make_card(
                     "episodic memory + layered memory context",
-                    NANOBOT_UPSTREAM,
-                    "nanobot/agent/memory.py",
+                    MINICLAW_UPSTREAM,
+                    "miniclaw/agent/memory.py",
                     171,
                     275,
-                    file_label="nanobot/agent/memory.py",
+                    file_label="miniclaw/agent/memory.py",
                 ),
                 make_card(
                     "memory consolidate 后写 HISTORY / MEMORY / EPISODES",
-                    NANOBOT_UPSTREAM,
-                    "nanobot/agent/memory.py",
+                    MINICLAW_UPSTREAM,
+                    "miniclaw/agent/memory.py",
                     343,
                     379,
-                    file_label="nanobot/agent/memory.py",
+                    file_label="miniclaw/agent/memory.py",
                 ),
             ],
         },
@@ -2566,7 +2566,7 @@ def build_sections() -> list[dict[str, object]]:
             "title_html": "怎么把理论题和项目题连起来讲",
             "lead_html": "最稳的办法不是背定义，而是把理论落回你前面刚讲过的两个项目。",
             "body_html": theory_html,
-            "note_html": "比如讲 ReAct，就拿 Nanobot 的 <code>_run_agent_loop()</code>；讲 Plan-and-Execute，就拿 DeepSearch 的 <code>ReportStructureNode</code> 先规划后执行。",
+            "note_html": "比如讲 ReAct，就拿 Miniclaw 的 <code>_run_agent_loop()</code>；讲 Plan-and-Execute，就拿 DeepSearch 的 <code>ReportStructureNode</code> 先规划后执行。",
         },
     ]
 
@@ -2610,20 +2610,20 @@ def build_spec() -> dict[str, object]:
             "title_html": "完整题库索引",
             "lead_html": "这一块把 <code>AI面试问题.md</code> 里的所有题目都完整放上来了。现在每一道题在下方 FAQ 里也都能找到对应口语稿。",
             "body_html": question_bank_html,
-            "note_html": "使用建议：先在这一块定位章节，再去 FAQ 区逐题练口述；如果你只剩碎片时间，优先练开场、Nanobot 和 DeepSearchAgent 三块。",
+            "note_html": "使用建议：先在这一块定位章节，再去 FAQ 区逐题练口述；如果你只剩碎片时间，优先练开场、Miniclaw 和 DeepSearchAgent 三块。",
         },
     )
     return {
         "title": "AI Agent 面试问答 · 全量题库版",
         "page_title": "AI Agent Interview Q&A Codex",
         "asset_prefix": "./assets/fonts",
-        "toc_note": f"题库原文在 {question_bank_source_path()}。这份页面现在按原题库顺序补齐了全部问答，同时保留了 Nanobot 和 DeepSearchAgent 的代码证据地图。",
+        "toc_note": f"题库原文在 {question_bank_source_path()}。这份页面现在按原题库顺序补齐了全部问答，同时保留了 Miniclaw 和 DeepSearchAgent 的代码证据地图。",
         "sidebar_title": "目录与练习路径",
-        "footer": "Generated from the local interview question bank plus code-backed notes from Nanobot and DeepSearchAgent-Demo.",
+        "footer": "Generated from the local interview question bank plus code-backed notes from Miniclaw and DeepSearchAgent-Demo.",
         "hero": {
             "kicker": "Interview Prep",
             "title_html": "AI Agent 面试问答页<br/>全量题库版",
-            "summary_html": "这份页面专门给“弥佳桐”这个面试设定准备。现在整份题库都已经补成了口语稿，但回答重心仍然放在最容易被深挖的两条项目主线：Nanobot 讲 runtime / retrieval / layered memory，DeepSearchAgent 讲 workflow / reflection / search policy，同时把上游原版和我后续增强版的边界讲清楚。",
+            "summary_html": "这份页面专门给“弥佳桐”这个面试设定准备。现在整份题库都已经补成了口语稿，但回答重心仍然放在最容易被深挖的两条项目主线：Miniclaw 讲 runtime / retrieval / layered memory，DeepSearchAgent 讲 workflow / reflection / search policy，同时把上游原版和我后续增强版的边界讲清楚。",
             "pills": [
                 "口语化回答",
                 "代码证据优先",
@@ -2631,13 +2631,13 @@ def build_spec() -> dict[str, object]:
             ],
             "actions": [
                 {"label": "跳到 FAQ", "href": "#faq", "variant": "primary"},
-                {"label": "看 Nanobot 证据", "href": "#nanobot-evidence", "variant": "secondary"},
+                {"label": "看 Miniclaw 证据", "href": "#miniclaw-evidence", "variant": "secondary"},
                 {"label": "看 DeepSearch 证据", "href": "#deepsearch-evidence", "variant": "secondary"},
             ],
             "stats": [
                 {"label": "完整题库", "value": f"{total_questions} 题已收录"},
                 {"label": "题库已覆盖", "value": f"{answered_bank_count} 题已写"},
-                {"label": "主项目", "value": "Nanobot + DeepSearchAgent"},
+                {"label": "主项目", "value": "Miniclaw + DeepSearchAgent"},
                 {"label": "回答风格", "value": "说人话 + 诚实边界"},
             ],
         },
@@ -2656,7 +2656,7 @@ def build_spec() -> dict[str, object]:
 
 
 def main() -> None:
-    ensure_nanobot_upstream()
+    ensure_miniclaw_upstream()
     shell = load_shell_module()
     spec = build_spec()
     html_doc = shell.build_html(spec)

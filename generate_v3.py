@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
-"""Generate Nanobot HTML report - Round 2: Enhance code reading experience."""
+"""Generate Miniclaw HTML report - Round 2: Enhance code reading experience."""
 
 import html
 import re
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parent
+SOURCE_ROOT = ROOT / "miniclaw_upstream_resume_patch" / "miniclaw"
+REPORT_PATH = ROOT / "miniclaw_integrated_source_annotations_report_light.html"
+OUTPUT_PATH = ROOT / "miniclaw_ClaudeCode.html"
 
 def escape_code(code):
     return html.escape(code)
@@ -42,15 +49,15 @@ def format_code_lines(code, filename):
 def read_source_files():
     files = {}
     paths = [
-        ('/tmp/nanobot_src/nanobot/agent/loop.py', 'loop'),
-        ('/tmp/nanobot_src/nanobot/agent/context.py', 'context'),
-        ('/tmp/nanobot_src/nanobot/agent/memory.py', 'memory'),
-        ('/tmp/nanobot_src/nanobot/session/manager.py', 'manager'),
-        ('/tmp/nanobot_src/nanobot/agent/skills.py', 'skills'),
+        (SOURCE_ROOT / "agent" / "loop.py", 'loop'),
+        (SOURCE_ROOT / "agent" / "context.py", 'context'),
+        (SOURCE_ROOT / "agent" / "memory.py", 'memory'),
+        (SOURCE_ROOT / "session" / "manager.py", 'manager'),
+        (SOURCE_ROOT / "agent" / "skills.py", 'skills'),
     ]
     for path, name in paths:
         try:
-            with open(path, 'r') as f:
+            with path.open('r', encoding='utf-8') as f:
                 files[name] = f.read()
         except Exception as e:
             files[name] = f"# Error loading {path}: {e}"
@@ -67,7 +74,7 @@ def generate_html():
         source_sections.append(f'''
         <div class="source-tab-content" id="source-{name}" style="display:none;">
           <div class="source-toolbar">
-            <span class="source-info">nanobot/agent/{name}.py · {line_count} lines</span>
+            <span class="source-info">miniclaw/agent/{name}.py · {line_count} lines</span>
             <div class="source-actions">
               <button class="source-btn" onclick="copySource('{name}')">📋 复制</button>
               <button class="source-btn" onclick="toggleLineNums('{name}')"># 行号</button>
@@ -81,7 +88,7 @@ def generate_html():
     source_contents = ''.join(source_sections)
 
     # Read original
-    with open('/Users/mijiatong/Code/nanobot/nanobot_integrated_source_annotations_report_light.html', 'r') as f:
+    with REPORT_PATH.open('r', encoding='utf-8') as f:
         original = f.read()
 
     main_match = re.search(r'<main class="main">(.*?)</main>', original, re.DOTALL)
@@ -92,7 +99,7 @@ def generate_html():
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nanobot ClaudeCode 版技术报告 - v2</title>
+  <title>Miniclaw ClaudeCode 版技术报告 - v2</title>
   <style>
 :root {{
   --bg: #f6f8fc;
@@ -454,7 +461,7 @@ main.main code {{
 <body>
   <div class="shell">
     <section class="hero">
-      <h1>Nanobot ClaudeCode 版技术报告 - v2</h1>
+      <h1>Miniclaw ClaudeCode 版技术报告 - v2</h1>
       <p>源码精读 + 面试 FAQ + 术语 Glossary + 完整源码对照（语法高亮版）</p>
       <div class="stats">
         <div class="stat-card"><div class="stat-label">核心文件</div><div class="stat-value">5 个 Python 模块</div></div>
@@ -631,11 +638,10 @@ function searchTerm() {{
 </body>
 </html>'''
 
-    output_path = '/Users/mijiatong/Code/nanobot/nanobot_ClaudeCode.html'
-    with open(output_path, 'w', encoding='utf-8') as f:
+    with OUTPUT_PATH.open('w', encoding='utf-8') as f:
         f.write(html_template)
 
-    print(f"✅ Round 2 Complete: {output_path}")
+    print(f"✅ Round 2 Complete: {OUTPUT_PATH}")
     print(f"   File size: {len(html_template) / 1024:.1f} KB")
 
 if __name__ == '__main__':

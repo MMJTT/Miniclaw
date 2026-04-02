@@ -9,9 +9,9 @@ from textwrap import dedent
 from bs4 import BeautifulSoup, Tag
 
 
-ROOT = Path("/Users/mijiatong/Code/nanobot")
-SOURCE = ROOT / "nanobot_integrated_source_annotations_report_light.html"
-OUTPUT = ROOT / "Nanobot_Codex.html"
+ROOT = Path(__file__).resolve().parent
+SOURCE = ROOT / "miniclaw_integrated_source_annotations_report_light.html"
+OUTPUT = ROOT / "Miniclaw_Codex.html"
 
 
 GLOSSARY = [
@@ -224,7 +224,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Citation", "Source of truth", "Hallucination"],
         "category": "reliability-eval",
         "scene": "在财报问答里，它决定模型是在复述真实财报信息，还是在做似是而非的补全。",
-        "nanobot": "适合由 tool result、recent session 和原文 chunk 共同支撑，而不是只依赖 MEMORY.md。",
+        "miniclaw": "适合由 tool result、recent session 和原文 chunk 共同支撑，而不是只依赖 MEMORY.md。",
     },
     {
         "term": "Citation",
@@ -234,7 +234,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Grounding", "Evidence span", "Source of truth"],
         "category": "reliability-eval",
         "scene": "如果一个长答案能带引用，用户更容易判断它是不是在胡说。",
-        "nanobot": "可以把 citation 设计成工具结果的一部分，再让 ContextBuilder 把它和回答一起组织。",
+        "miniclaw": "可以把 citation 设计成工具结果的一部分，再让 ContextBuilder 把它和回答一起组织。",
     },
     {
         "term": "Hallucination",
@@ -244,7 +244,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Grounding", "Source of truth", "Context pollution"],
         "category": "reliability-eval",
         "scene": "财报问答里最典型的幻觉是编造同比、曲解指引区间、把非 GAAP 指标当成 GAAP 指标。",
-        "nanobot": "降低幻觉的关键不是只靠 memory，而是让原文 observation 和证据块优先进入上下文。",
+        "miniclaw": "降低幻觉的关键不是只靠 memory，而是让原文 observation 和证据块优先进入上下文。",
     },
     {
         "term": "Source of truth",
@@ -254,7 +254,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Grounding", "Citation", "Memory"],
         "category": "reliability-eval",
         "scene": "当 memory 和原文冲突时，应该永远以 source of truth 为准。",
-        "nanobot": "Nanobot 里的 MEMORY.md 更适合做导航层，不适合取代财报原文。",
+        "miniclaw": "Miniclaw 里的 MEMORY.md 更适合做导航层，不适合取代财报原文。",
     },
     {
         "term": "Evidence span",
@@ -264,7 +264,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Citation", "Chunking", "Grounding"],
         "category": "reliability-eval",
         "scene": "财报问答里，一个好的 long answer 往往应该由多个 evidence spans 串起来。",
-        "nanobot": "最适合通过工具检索后回灌成 tool result，再进入下一轮生成。",
+        "miniclaw": "最适合通过工具检索后回灌成 tool result，再进入下一轮生成。",
     },
     {
         "term": "Chunking",
@@ -274,7 +274,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Selective retrieval", "Evidence span", "Context window"],
         "category": "context-memory",
         "scene": "如果切块太粗，答案会模糊；切块太细，又容易丢失上下文关系。",
-        "nanobot": "现有结构里最自然的接法是让外部检索工具或 MCP 先完成 chunk 选择，再把结果交给主 loop。",
+        "miniclaw": "现有结构里最自然的接法是让外部检索工具或 MCP 先完成 chunk 选择，再把结果交给主 loop。",
     },
     {
         "term": "Retrieval",
@@ -284,7 +284,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Selective retrieval", "Reranking", "Chunking"],
         "category": "context-memory",
         "scene": "财报问答里，retrieval 常常决定模型先看到利润表、现金流量表还是 management discussion。",
-        "nanobot": "可以由工具层或 MCP 层完成，再通过 tool results 回灌给 ContextBuilder。",
+        "miniclaw": "可以由工具层或 MCP 层完成，再通过 tool results 回灌给 ContextBuilder。",
     },
     {
         "term": "Reranking",
@@ -294,7 +294,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Retrieval", "Token budgeting", "Evidence span"],
         "category": "context-memory",
         "scene": "长财报里同一个词会在很多地方出现，reranking 能减少把噪声段落塞给模型。",
-        "nanobot": "如果后续要增强财报问答，这是很值得放进工具层或 provider 前处理层的一步。",
+        "miniclaw": "如果后续要增强财报问答，这是很值得放进工具层或 provider 前处理层的一步。",
     },
     {
         "term": "Working memory",
@@ -304,7 +304,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Session", "Episodic memory", "Semantic memory"],
         "category": "context-memory",
         "scene": "财报多轮追问时，它负责维持“我们现在讨论的是哪家公司、哪个季度、哪个口径”。",
-        "nanobot": "最接近 Session.get_history() 和当前轮 observation 的组合层。",
+        "miniclaw": "最接近 Session.get_history() 和当前轮 observation 的组合层。",
     },
     {
         "term": "Episodic memory",
@@ -314,7 +314,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Working memory", "Semantic memory", "Consolidation"],
         "category": "context-memory",
         "scene": "比如已经确认某家公司本季度毛利率改善来自产品结构变化，这类阶段性结论更像 episodic memory。",
-        "nanobot": "很适合映射到 HISTORY.md 这种面向阶段总结的层。",
+        "miniclaw": "很适合映射到 HISTORY.md 这种面向阶段总结的层。",
     },
     {
         "term": "Semantic memory",
@@ -324,17 +324,17 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Persistent memory", "Episodic memory", "Memory"],
         "category": "context-memory",
         "scene": "例如用户总是偏好先看收入、利润、现金流三块，或者固定要表格化输出，这些更适合放语义层。",
-        "nanobot": "最接近 MEMORY.md 这一层，但高风险事实仍要回到原文验证。",
+        "miniclaw": "最接近 MEMORY.md 这一层，但高风险事实仍要回到原文验证。",
     },
     {
         "term": "Benchmark",
         "brief": "用一组可重复任务和指标来评估系统表现。",
-        "definition": "Benchmark 不只是给模型打分，更是明确系统在什么任务上、用什么数据、看哪些指标来比较不同方案。对 Nanobot 这种 runtime，benchmark 也要覆盖成本、延迟、引用质量和记忆收益。",
+        "definition": "Benchmark 不只是给模型打分，更是明确系统在什么任务上、用什么数据、看哪些指标来比较不同方案。对 Miniclaw 这种 runtime，benchmark 也要覆盖成本、延迟、引用质量和记忆收益。",
         "aliases": ["benchmark", "评测基准", "基准测试"],
         "related": ["Grounding", "Hallucination", "Token budgeting"],
         "category": "reliability-eval",
         "scene": "财报问答 benchmark 最好能同时看准确率、证据定位、长答案覆盖和 token 成本。",
-        "nanobot": "因为它不只是模型壳，还包含 session、memory、tooling，所以 benchmark 也要看系统链路。",
+        "miniclaw": "因为它不只是模型壳，还包含 session、memory、tooling，所以 benchmark 也要看系统链路。",
     },
     {
         "term": "10-K",
@@ -344,7 +344,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["MD&A", "Income statement", "Balance sheet"],
         "category": "finance-qa",
         "scene": "如果你问公司年度收入结构、风险因素或资本开支变化，10-K 往往是首要来源。",
-        "nanobot": "适合被切成章节和表格块，由工具检索后再进入上下文。",
+        "miniclaw": "适合被切成章节和表格块，由工具检索后再进入上下文。",
     },
     {
         "term": "10-Q",
@@ -354,7 +354,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["10-K", "QoQ", "YoY"],
         "category": "finance-qa",
         "scene": "如果你问“这家公司本季度和上季度相比发生了什么变化”，10-Q 通常比 10-K 更直接。",
-        "nanobot": "多轮财报问答时，recent session 可先记录当前聚焦的是哪个季度，再回查 10-Q。",
+        "miniclaw": "多轮财报问答时，recent session 可先记录当前聚焦的是哪个季度，再回查 10-Q。",
     },
     {
         "term": "8-K",
@@ -364,7 +364,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Guidance", "Earnings call", "Source of truth"],
         "category": "finance-qa",
         "scene": "当用户问“为什么财报前后口径突然变了”，8-K 往往是重要补充来源。",
-        "nanobot": "适合与财报正文一起检索，避免只看报表而忽略重大事件。",
+        "miniclaw": "适合与财报正文一起检索，避免只看报表而忽略重大事件。",
     },
     {
         "term": "Earnings call",
@@ -374,7 +374,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Guidance", "MD&A", "10-Q"],
         "category": "finance-qa",
         "scene": "如果你问“管理层为什么认为利润率会改善”，电话会原话常比财报正文更直接。",
-        "nanobot": "适合作为 tool result 的独立来源，与正式披露文件交叉验证。",
+        "miniclaw": "适合作为 tool result 的独立来源，与正式披露文件交叉验证。",
     },
     {
         "term": "MD&A",
@@ -384,7 +384,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["10-K", "10-Q", "Guidance"],
         "category": "finance-qa",
         "scene": "问“收入为什么增长”或“现金流为什么恶化”时，MD&A 经常比报表本身更有解释力。",
-        "nanobot": "最适合与报表表格一起进入上下文，形成数字 + 解释的双证据结构。",
+        "miniclaw": "最适合与报表表格一起进入上下文，形成数字 + 解释的双证据结构。",
     },
     {
         "term": "Income statement",
@@ -394,7 +394,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Gross margin", "Operating margin", "Diluted EPS"],
         "category": "finance-qa",
         "scene": "问收入、毛利、营业利润、净利润时，通常先回到利润表。",
-        "nanobot": "适合在 tool result 中保留表格位置和关键数值，避免每轮重新扫描全表。",
+        "miniclaw": "适合在 tool result 中保留表格位置和关键数值，避免每轮重新扫描全表。",
     },
     {
         "term": "Balance sheet",
@@ -404,7 +404,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Liquidity", "Working capital", "Covenant"],
         "category": "finance-qa",
         "scene": "问“公司现金够不够”“债务压力大不大”时，资产负债表是关键来源。",
-        "nanobot": "适合和现金流量表、管理层解释一起联合检索，避免单看静态数字。",
+        "miniclaw": "适合和现金流量表、管理层解释一起联合检索，避免单看静态数字。",
     },
     {
         "term": "Cash flow statement",
@@ -414,7 +414,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Free cash flow", "CapEx", "Liquidity"],
         "category": "finance-qa",
         "scene": "如果你想看经营质量、资本开支和现金回笼情况，这张表比净利润更重要。",
-        "nanobot": "很适合做跨季度追问，因为很多用户会连续问经营现金流、CapEx 和 FCF 的关系。",
+        "miniclaw": "很适合做跨季度追问，因为很多用户会连续问经营现金流、CapEx 和 FCF 的关系。",
     },
     {
         "term": "Gross margin",
@@ -424,7 +424,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Operating margin", "Income statement", "YoY"],
         "category": "finance-qa",
         "scene": "问“这家公司盈利能力为什么变化”时，毛利率通常是第一层判断指标。",
-        "nanobot": "适合被记入 recent session，因为用户往往会连续追问毛利率变化原因和可持续性。",
+        "miniclaw": "适合被记入 recent session，因为用户往往会连续追问毛利率变化原因和可持续性。",
     },
     {
         "term": "Operating margin",
@@ -434,7 +434,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Gross margin", "Income statement", "Non-GAAP"],
         "category": "finance-qa",
         "scene": "如果毛利率没变但经营利润率变了，通常要去看费用端。",
-        "nanobot": "适合和费用结构、SBC、研发费用等 observation 一起进入上下文。",
+        "miniclaw": "适合和费用结构、SBC、研发费用等 observation 一起进入上下文。",
     },
     {
         "term": "Free cash flow",
@@ -444,7 +444,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Cash flow statement", "CapEx", "Liquidity"],
         "category": "finance-qa",
         "scene": "用户问“公司是否真正赚钱”时，FCF 往往比单纯净利润更有说服力。",
-        "nanobot": "如果后续做 memory 压缩，FCF 的定义口径必须和原文保持一致，不能在摘要里被偷换。",
+        "miniclaw": "如果后续做 memory 压缩，FCF 的定义口径必须和原文保持一致，不能在摘要里被偷换。",
     },
     {
         "term": "Deferred revenue",
@@ -454,7 +454,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Balance sheet", "Revenue recognition", "Guidance"],
         "category": "finance-qa",
         "scene": "问 SaaS 公司未来收入可见性时，递延收入往往是重点观察对象。",
-        "nanobot": "适合放进财报术语层，帮助系统解释报表项目而不是只复述数字。",
+        "miniclaw": "适合放进财报术语层，帮助系统解释报表项目而不是只复述数字。",
     },
     {
         "term": "Guidance",
@@ -464,7 +464,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Earnings call", "8-K", "YoY"],
         "category": "finance-qa",
         "scene": "用户问“管理层下季度怎么看”时，guidance 比历史数字更关键。",
-        "nanobot": "要特别注意版本与时间点，否则 memory 很容易把旧指引当成最新口径。",
+        "miniclaw": "要特别注意版本与时间点，否则 memory 很容易把旧指引当成最新口径。",
     },
     {
         "term": "YoY",
@@ -474,7 +474,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["QoQ", "10-Q", "10-K"],
         "category": "finance-qa",
         "scene": "问增长是否健康时，同比通常比环比更适合做长期趋势判断。",
-        "nanobot": "很适合由工具先算出并回灌，避免模型凭印象自己算错。",
+        "miniclaw": "很适合由工具先算出并回灌，避免模型凭印象自己算错。",
     },
     {
         "term": "QoQ",
@@ -484,7 +484,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["YoY", "10-Q", "Guidance"],
         "category": "finance-qa",
         "scene": "问“本季度比上季度改善了什么”时，QoQ 是最常用的表达。",
-        "nanobot": "如果系统支持多季度追问，最好把当前比较基准写进 recent session 或 working memory。",
+        "miniclaw": "如果系统支持多季度追问，最好把当前比较基准写进 recent session 或 working memory。",
     },
     {
         "term": "Non-GAAP",
@@ -494,7 +494,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Diluted EPS", "SBC", "Operating margin"],
         "category": "finance-qa",
         "scene": "问利润率或 EPS 时，如果不区分 GAAP 和 non-GAAP，很容易产生误解。",
-        "nanobot": "高风险点在于 memory 摘要里不能把 non-GAAP 结论误写成 GAAP 事实。",
+        "miniclaw": "高风险点在于 memory 摘要里不能把 non-GAAP 结论误写成 GAAP 事实。",
     },
     {
         "term": "Diluted EPS",
@@ -504,7 +504,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Non-GAAP", "Income statement", "SBC"],
         "category": "finance-qa",
         "scene": "如果用户问 EPS 增长，必须先说明是 basic 还是 diluted。",
-        "nanobot": "适合和股份变动、SBC 一起回答，避免只报一个数字不解释口径。",
+        "miniclaw": "适合和股份变动、SBC 一起回答，避免只报一个数字不解释口径。",
     },
     {
         "term": "Segment reporting",
@@ -514,7 +514,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["10-K", "10-Q", "Gross margin"],
         "category": "finance-qa",
         "scene": "分析多业务公司时，不看分部披露就很难真正解释财报变化。",
-        "nanobot": "非常适合在 memory 里记录“哪张表对应哪个 segment”，降低后续重复检索成本。",
+        "miniclaw": "非常适合在 memory 里记录“哪张表对应哪个 segment”，降低后续重复检索成本。",
     },
     {
         "term": "CapEx",
@@ -524,7 +524,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Cash flow statement", "Free cash flow", "Guidance"],
         "category": "finance-qa",
         "scene": "如果公司说未来要扩产或加大 AI 基建投入，CapEx 往往是重点观察对象。",
-        "nanobot": "适合在多轮追问中和现金流、毛利率一起解释，而不是孤立看一个数字。",
+        "miniclaw": "适合在多轮追问中和现金流、毛利率一起解释，而不是孤立看一个数字。",
     },
     {
         "term": "Working capital",
@@ -534,7 +534,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Balance sheet", "Liquidity", "Cash flow statement"],
         "category": "finance-qa",
         "scene": "问“为什么利润不错但现金流差”时，营运资本变化经常是关键解释点。",
-        "nanobot": "适合做解释型回答时加入，因为很多财报问答不只是报数字，而是解释现金与利润错配。",
+        "miniclaw": "适合做解释型回答时加入，因为很多财报问答不只是报数字，而是解释现金与利润错配。",
     },
     {
         "term": "Liquidity",
@@ -544,7 +544,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Balance sheet", "Working capital", "Covenant"],
         "category": "finance-qa",
         "scene": "如果用户关心企业是否存在资金压力，流动性是首要维度。",
-        "nanobot": "适合和债务到期、现金储备、经营现金流共同回答，避免单看资产负债表某一行。",
+        "miniclaw": "适合和债务到期、现金储备、经营现金流共同回答，避免单看资产负债表某一行。",
     },
     {
         "term": "Backlog",
@@ -554,7 +554,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Guidance", "Deferred revenue", "Segment reporting"],
         "category": "finance-qa",
         "scene": "用户问未来收入确定性时，backlog 往往比一句管理层口头判断更具体。",
-        "nanobot": "如果工具能抓到 backlog 所在章节，memory 可以记录章节位置，后续追问更省 token。",
+        "miniclaw": "如果工具能抓到 backlog 所在章节，memory 可以记录章节位置，后续追问更省 token。",
     },
     {
         "term": "SBC",
@@ -564,7 +564,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Non-GAAP", "Diluted EPS", "Operating margin"],
         "category": "finance-qa",
         "scene": "分析科技公司利润时，SBC 是最常见也最容易被误读的调整项之一。",
-        "nanobot": "回答 EPS 或利润率时，最好说明是否把 SBC 调整掉了。",
+        "miniclaw": "回答 EPS 或利润率时，最好说明是否把 SBC 调整掉了。",
     },
     {
         "term": "Impairment",
@@ -574,7 +574,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Income statement", "Balance sheet", "Non-GAAP"],
         "category": "finance-qa",
         "scene": "如果利润突然大跌，先看是否有减值或一次性项目。",
-        "nanobot": "适合在 long answer 中明确标注“经常性经营”和“一次性会计影响”的边界。",
+        "miniclaw": "适合在 long answer 中明确标注“经常性经营”和“一次性会计影响”的边界。",
     },
     {
         "term": "Covenant",
@@ -584,7 +584,7 @@ ADDITIONAL_GLOSSARY = [
         "related": ["Liquidity", "Balance sheet", "8-K"],
         "category": "finance-qa",
         "scene": "问公司有没有潜在融资压力或违约风险时，covenant 非常关键。",
-        "nanobot": "如果后续接合同或债务文档工具，这会成为财报问答和法律文本之间的重要桥梁。",
+        "miniclaw": "如果后续接合同或债务文档工具，这会成为财报问答和法律文本之间的重要桥梁。",
     },
 ]
 
@@ -655,61 +655,61 @@ FINANCE_TERMS = {
 TERM_META = {
     "Agent loop": {
         "category": "agent-runtime",
-        "scene": "它决定 Nanobot 在财报问答中是一轮直接回答，还是继续检索、读表和回灌 observation。",
-        "nanobot": "最直接对应 AgentLoop 和 _run_agent_loop() 的推理-执行闭环。",
+        "scene": "它决定 Miniclaw 在财报问答中是一轮直接回答，还是继续检索、读表和回灌 observation。",
+        "miniclaw": "最直接对应 AgentLoop 和 _run_agent_loop() 的推理-执行闭环。",
     },
     "Tool calling": {
         "category": "agent-runtime",
         "scene": "如果你问财报里的具体数字、章节或同比变化，tool calling 可以先去读原文、算指标，再回来回答。",
-        "nanobot": "由 ToolRegistry 暴露能力，再把结果通过 add_tool_result() 回灌给消息链。",
+        "miniclaw": "由 ToolRegistry 暴露能力，再把结果通过 add_tool_result() 回灌给消息链。",
     },
     "Tool registry": {
         "category": "agent-runtime",
         "scene": "财报问答里它决定系统到底能不能读文件、做表格提取、跑简单计算或调用外部数据源。",
-        "nanobot": "对应 _register_default_tools() 和工具定义导出逻辑。",
+        "miniclaw": "对应 _register_default_tools() 和工具定义导出逻辑。",
     },
     "Provider abstraction": {
         "category": "agent-runtime",
         "scene": "如果后续切换不同模型做财报问答，provider abstraction 可以降低适配成本。",
-        "nanobot": "体现在 provider.chat_with_retry() 及 build_messages() 的兼容性处理。",
+        "miniclaw": "体现在 provider.chat_with_retry() 及 build_messages() 的兼容性处理。",
     },
     "Channel adapter": {
         "category": "agent-runtime",
         "scene": "如果财报助手后续要接企业微信、Slack 或投研 IM，这一层会很关键。",
-        "nanobot": "对应 channels 和 _set_tool_context() 的边界设计。",
+        "miniclaw": "对应 channels 和 _set_tool_context() 的边界设计。",
     },
     "MCP": {
         "category": "agent-runtime",
         "scene": "接财报数据库、文档库或检索服务时，MCP 可以作为标准能力接入层。",
-        "nanobot": "对应 _connect_mcp() 的懒连接与失败可恢复机制。",
+        "miniclaw": "对应 _connect_mcp() 的懒连接与失败可恢复机制。",
     },
     "Subagent": {
         "category": "agent-runtime",
         "scene": "适合把“读财报正文”“抽财务指标”“对比多季度差异”拆成子任务。",
-        "nanobot": "对应 subagent 和后台任务执行能力。",
+        "miniclaw": "对应 subagent 和后台任务执行能力。",
     },
     "Heartbeat": {
         "category": "agent-runtime",
         "scene": "可以做财报日历巡检、公告监控和例行摘要推送。",
-        "nanobot": "对应 heartbeat 与长期运行 service 化能力。",
+        "miniclaw": "对应 heartbeat 与长期运行 service 化能力。",
     },
     "Cron": {
         "category": "agent-runtime",
         "scene": "适合设置“每天盘后检查新公告”或“每周汇总重点公司电话会”的定时任务。",
-        "nanobot": "对应 cron 调度与主动执行能力。",
+        "miniclaw": "对应 cron 调度与主动执行能力。",
     },
 }
 
 
 DEFAULT_SCENE_BY_CATEGORY = {
-    "agent-runtime": "它帮助你理解 Nanobot 这类 agent runtime 在财报问答中到底是怎样组织推理、工具和状态的。",
+    "agent-runtime": "它帮助你理解 Miniclaw 这类 agent runtime 在财报问答中到底是怎样组织推理、工具和状态的。",
     "context-memory": "它影响系统在长财报、多季度追问和长答案生成时怎样控制上下文与记忆成本。",
     "finance-qa": "这是公司财报问答里的高频概念，理解它能显著提升阅读报表和追问管理层口径的效率。",
     "reliability-eval": "它关系到财报回答是否可信、是否可解释、是否能回到一手证据。",
 }
 
 
-DEFAULT_NANOBOT_BY_CATEGORY = {
+DEFAULT_MINICLAW_BY_CATEGORY = {
     "agent-runtime": "通常对应 AgentLoop、ContextBuilder、ToolRegistry、provider 或 channel 这些核心运行层。",
     "context-memory": "通常映射到 Session.get_history()、build_system_prompt()、MEMORY.md / HISTORY.md 或相关注入策略。",
     "finance-qa": "更适合作为财报领域术语层进入 Glossary，并由工具检索和 memory 压缩共同辅助解释。",
@@ -731,7 +731,7 @@ for item in GLOSSARY:
     item["category"] = meta.get("category", item.get("category", category))
     item["category_label"] = GLOSSARY_CATEGORY_LABELS[item["category"]]
     item["scene"] = meta.get("scene", item.get("scene", DEFAULT_SCENE_BY_CATEGORY[item["category"]]))
-    item["nanobot"] = meta.get("nanobot", item.get("nanobot", DEFAULT_NANOBOT_BY_CATEGORY[item["category"]]))
+    item["miniclaw"] = meta.get("miniclaw", item.get("miniclaw", DEFAULT_MINICLAW_BY_CATEGORY[item["category"]]))
     aliases = [item["term"], *item.get("aliases", [])]
     item["aliases"] = list(dict.fromkeys(aliases))
 
@@ -742,7 +742,7 @@ FAQ_ITEMS = [
         "modules": ["context.py", "ContextBuilder", "session/manager.py"],
         "answer": dedent(
             """
-            <p>Nanobot 并没有把上下文理解成“把所有历史消息原样拼接”。它先由 <code>Session.get_history()</code> 取出 <code>last_consolidated</code> 之后的增量消息，再由 <code>ContextBuilder.build_system_prompt()</code> 分层组装 identity、bootstrap 文件、长期 memory、always skills 与 skills summary。</p>
+            <p>Miniclaw 并没有把上下文理解成“把所有历史消息原样拼接”。它先由 <code>Session.get_history()</code> 取出 <code>last_consolidated</code> 之后的增量消息，再由 <code>ContextBuilder.build_system_prompt()</code> 分层组装 identity、bootstrap 文件、长期 memory、always skills 与 skills summary。</p>
             <p>当前轮的运行信息也不是直接混进自然语言正文，而是通过 <code>runtime context</code> 注入时间、渠道、chat id 等元数据，并显式标注为 metadata only。随后，<code>build_messages()</code> 再把这些运行时元数据与用户输入合并成单个 user message，兼顾上下文清晰度与 provider 兼容性。</p>
             """
         ).strip(),
@@ -753,18 +753,18 @@ FAQ_ITEMS = [
         "modules": ["skills.py", "memory.py", "Session.get_history()"],
         "answer": dedent(
             """
-            <p>Nanobot 的处理方式不是简单粗暴地截断，而是把“该常驻的内容”和“该按需读取的内容”分开。技能层采用 <code>always skills + summary + 按需 read_file</code> 的结构，避免把所有 <code>SKILL.md</code> 一次性塞进 system prompt。</p>
+            <p>Miniclaw 的处理方式不是简单粗暴地截断，而是把“该常驻的内容”和“该按需读取的内容”分开。技能层采用 <code>always skills + summary + 按需 read_file</code> 的结构，避免把所有 <code>SKILL.md</code> 一次性塞进 system prompt。</p>
             <p>会话层只返回 <code>last_consolidated</code> 之后的消息，并从第一条 user 消息开始裁切，避免孤立的 tool result 进入模型；长期部分则交给 <code>MemoryConsolidator</code> 压成 <code>MEMORY.md</code> 和 <code>HISTORY.md</code>。这本质上是一套 token budgeting 机制，而不是单点技巧。</p>
             """
         ).strip(),
-        "tip": "<p>回答时不要只说“做摘要”。更贴项目的说法是：Nanobot 用按需技能加载、增量 session 历史和 memory consolidation 三层配合，控制 context window 的消耗。</p>",
+        "tip": "<p>回答时不要只说“做摘要”。更贴项目的说法是：Miniclaw 用按需技能加载、增量 session 历史和 memory consolidation 三层配合，控制 context window 的消耗。</p>",
     },
     {
         "question": "Session 和 Memory 的区别是什么？",
         "modules": ["session/manager.py", "memory.py"],
         "answer": dedent(
             """
-            <p><code>Session</code> 在 Nanobot 里是 append-only 的原始交互轨迹，保存 user、assistant、tool call、tool result 以及相关元数据，重点是保留审计性和当前会话连贯性。</p>
+            <p><code>Session</code> 在 Miniclaw 里是 append-only 的原始交互轨迹，保存 user、assistant、tool call、tool result 以及相关元数据，重点是保留审计性和当前会话连贯性。</p>
             <p><code>Memory</code> 则是经过 consolidation 后沉淀下来的长期稳定信息，主要写入 <code>MEMORY.md</code> 与 <code>HISTORY.md</code>。因此，session 更像短期上下文与可追溯日志，memory 更像跨轮、跨时间继续复用的长期状态层。</p>
             """
         ).strip(),
@@ -776,7 +776,7 @@ FAQ_ITEMS = [
         "answer": dedent(
             """
             <p>如果不做 consolidate，长对话就只能不断把原始历史回灌给模型，token 成本会持续上升，而且错误信息、低价值闲聊和重复内容都会一起进入下一轮决策。</p>
-            <p>Nanobot 的设计更克制：它把 consolidation 当作一次受控的二次 agent 调用，让模型通过结构化 <code>save_memory</code> tool call 写出 <code>history_entry</code> 和 <code>memory_update</code>。这样既能压缩上下文，也能让长期记忆写入更可审计、更不容易失控。</p>
+            <p>Miniclaw 的设计更克制：它把 consolidation 当作一次受控的二次 agent 调用，让模型通过结构化 <code>save_memory</code> tool call 写出 <code>history_entry</code> 和 <code>memory_update</code>。这样既能压缩上下文，也能让长期记忆写入更可审计、更不容易失控。</p>
             """
         ).strip(),
         "tip": "<p>可以把它讲成“把原始会话转成长期状态的状态压缩层”。重点不是摘要本身，而是通过结构化工具调用把长期记忆写入规范化。</p>",
@@ -786,18 +786,18 @@ FAQ_ITEMS = [
         "modules": ["ContextBuilder", "build_system_prompt()", "build_messages()"],
         "answer": dedent(
             """
-            <p><code>ContextBuilder</code> 是 Nanobot 里最关键的“上下文组装器”。它负责把 system prompt 的多个来源收敛到一起，包括 identity、workspace bootstrap 文件、memory、always skills 与技能目录摘要。</p>
+            <p><code>ContextBuilder</code> 是 Miniclaw 里最关键的“上下文组装器”。它负责把 system prompt 的多个来源收敛到一起，包括 identity、workspace bootstrap 文件、memory、always skills 与技能目录摘要。</p>
             <p>它还负责消息规范化，例如把 runtime metadata 与 user content 合并成单个 user message，避免某些 provider 不接受连续同 role 消息；同时也通过 <code>add_tool_result()</code> 和 <code>add_assistant_message()</code> 统一工具结果与 assistant 消息格式。</p>
             """
         ).strip(),
-        "tip": "<p>回答时可以直接说：<code>ContextBuilder</code> 不只是 prompt 拼接器，它还是 Nanobot 的输入标准化层和 provider 兼容层。</p>",
+        "tip": "<p>回答时可以直接说：<code>ContextBuilder</code> 不只是 prompt 拼接器，它还是 Miniclaw 的输入标准化层和 provider 兼容层。</p>",
     },
     {
         "question": "Tool calling 和普通聊天有什么区别？",
         "modules": ["_run_agent_loop()", "ToolRegistry", "tools.execute()"],
         "answer": dedent(
             """
-            <p>普通聊天通常是一轮请求拿到一轮文本回复，流程到此结束。Nanobot 的 <code>_run_agent_loop()</code> 则是一个闭环执行器：provider 返回 tool calls 后，系统会先把 assistant 的 tool call 消息写入消息链，再执行工具，再把 observation 回灌给模型继续推理。</p>
+            <p>普通聊天通常是一轮请求拿到一轮文本回复，流程到此结束。Miniclaw 的 <code>_run_agent_loop()</code> 则是一个闭环执行器：provider 返回 tool calls 后，系统会先把 assistant 的 tool call 消息写入消息链，再执行工具，再把 observation 回灌给模型继续推理。</p>
             <p>这使得模型输出不再只是“答案文本”，而是下一步动作计划的一部分。项目里还额外做了 <code>max_iterations</code> 限制、progress streaming 和错误上下文隔离，因此它比普通 chat completion 更像可控的执行 runtime。</p>
             """
         ).strip(),
@@ -808,19 +808,19 @@ FAQ_ITEMS = [
         "modules": ["providers/", "chat_with_retry()", "build_messages()"],
         "answer": dedent(
             """
-            <p>Nanobot 的核心 loop 不应该关心底层到底是 OpenAI 风格 API、其他兼容接口，还是带 thinking block、多模态差异的实现。Provider abstraction 的价值，就是把这些供应商差异收敛成统一接口，例如 <code>chat_with_retry()</code>、tool schema 适配、流式输出能力和错误重试策略。</p>
+            <p>Miniclaw 的核心 loop 不应该关心底层到底是 OpenAI 风格 API、其他兼容接口，还是带 thinking block、多模态差异的实现。Provider abstraction 的价值，就是把这些供应商差异收敛成统一接口，例如 <code>chat_with_retry()</code>、tool schema 适配、流式输出能力和错误重试策略。</p>
             <p>你在现有文档里还能看到一个很具体的例子：<code>build_messages()</code> 把 runtime metadata 和用户内容合并成单个 user message，就是为了兼容某些 provider 不接受连续同 role 消息。这说明 provider abstraction 不是抽象设计图，而是会反过来影响上下文构造与消息规范化。</p>
             """
         ).strip(),
         "tip": "<p>可以强调两个价值：第一是快速换模型与做 A/B 测试，第二是把 message format、tool_choice、多模态等兼容问题隔离在 provider 层，而不是污染 agent core。</p>",
     },
     {
-        "question": "MCP 在 Nanobot 里扮演什么角色？",
+        "question": "MCP 在 Miniclaw 里扮演什么角色？",
         "modules": ["_connect_mcp()", "AsyncExitStack", "enabledTools"],
         "answer": dedent(
             """
-            <p>MCP 在 Nanobot 里更像“外部工具生态接入层”。它不是替代本地工具注册，而是让系统能通过标准协议接入额外的能力源，并把这些能力继续暴露进统一的 tool calling 体系里。</p>
-            <p>从实现取向上看，Nanobot 对 MCP 的处理明显偏生产化：连接是惰性的，有 <code>_mcp_connected</code> 与 <code>_mcp_connecting</code> 这类幂等保护，用 <code>AsyncExitStack</code> 托管资源生命周期，失败时只记录并清理状态，后续消息还能再触发重连。也就是说，MCP 是增强层，不是主 loop 的硬依赖。</p>
+            <p>MCP 在 Miniclaw 里更像“外部工具生态接入层”。它不是替代本地工具注册，而是让系统能通过标准协议接入额外的能力源，并把这些能力继续暴露进统一的 tool calling 体系里。</p>
+            <p>从实现取向上看，Miniclaw 对 MCP 的处理明显偏生产化：连接是惰性的，有 <code>_mcp_connected</code> 与 <code>_mcp_connecting</code> 这类幂等保护，用 <code>AsyncExitStack</code> 托管资源生命周期，失败时只记录并清理状态，后续消息还能再触发重连。也就是说，MCP 是增强层，不是主 loop 的硬依赖。</p>
             """
         ).strip(),
         "tip": "<p>面试里最好不要只说“MCP 就是接外部工具”。更稳的说法是：它把工具扩展做成标准化协议，同时通过懒连接和失败可恢复机制降低外部依赖对核心 runtime 的冲击。</p>",
@@ -830,7 +830,7 @@ FAQ_ITEMS = [
         "modules": ["channels/", "bus", "_set_tool_context()"],
         "answer": dedent(
             """
-            <p>Nanobot 的核心 loop 处理的是统一的 <code>InboundMessage</code> / <code>OutboundMessage</code> 事件，而不应该直接知道外部平台是 Telegram、Discord 还是 Feishu。channel adapter 的职责是协议翻译、身份映射、mention/allowlist 之类的平台细节，不是参与核心推理。</p>
+            <p>Miniclaw 的核心 loop 处理的是统一的 <code>InboundMessage</code> / <code>OutboundMessage</code> 事件，而不应该直接知道外部平台是 Telegram、Discord 还是 Feishu。channel adapter 的职责是协议翻译、身份映射、mention/allowlist 之类的平台细节，不是参与核心推理。</p>
             <p>这层解耦还能解释为什么 <code>_set_tool_context()</code> 很重要：像 <code>message</code>、<code>spawn</code>、<code>cron</code> 这样的工具执行前，需要注入当前 channel、chat id、message id，说明平台路由信息应该在边界层被绑定，而不是让 Agent core 直接耦合所有渠道实现。</p>
             """
         ).strip(),
@@ -841,7 +841,7 @@ FAQ_ITEMS = [
         "modules": ["_strip_think()", "_tool_hint()", "on_progress"],
         "answer": dedent(
             """
-            <p>Nanobot 里的 progress streaming 不是装饰性 UI。它的核心价值是把长耗时推理和工具执行过程变成可观测的中间状态，让用户知道系统正在搜什么、读什么、调什么工具，而不是只看到一个长时间无响应的界面。</p>
+            <p>Miniclaw 里的 progress streaming 不是装饰性 UI。它的核心价值是把长耗时推理和工具执行过程变成可观测的中间状态，让用户知道系统正在搜什么、读什么、调什么工具，而不是只看到一个长时间无响应的界面。</p>
             <p>项目细节也能说明这一点：<code>_strip_think()</code> 用于剥离不应该直接暴露给用户的思维块，<code>_tool_hint()</code> 则把复杂 tool call 压缩成更易读的提示语。这说明它追求的是“干净的进度可视化”，而不是原样转储模型内部内容。</p>
             """
         ).strip(),
@@ -852,7 +852,7 @@ FAQ_ITEMS = [
         "modules": ["heartbeat/", "cron/", "gateway"],
         "answer": dedent(
             """
-            <p>如果没有这层调度机制，Nanobot 主要还是一个“被动收到消息才执行”的系统。heartbeat 和 cron 让它具备周期唤醒、例行检查、定时任务和后台主动触发能力，系统形态就从聊天接口进一步靠近长期运行的 Agent service。</p>
+            <p>如果没有这层调度机制，Miniclaw 主要还是一个“被动收到消息才执行”的系统。heartbeat 和 cron 让它具备周期唤醒、例行检查、定时任务和后台主动触发能力，系统形态就从聊天接口进一步靠近长期运行的 Agent service。</p>
             <p>现有文档里已经给出一个很直观的描述：gateway 会定期检查 <code>HEARTBEAT.md</code>，执行周期任务，并把结果发到最近活跃的 chat channel。所以它们的意义不只是调度，而是把 agent 从一次性响应扩展成持续服务。</p>
             """
         ).strip(),
@@ -863,7 +863,7 @@ FAQ_ITEMS = [
         "modules": ["skills summary", "Session.get_history()", "MemoryConsolidator"],
         "answer": dedent(
             """
-            <p>Nanobot 控制 token 成本不是靠单个技巧，而是靠多层分流：system prompt 中只保留必要的 identity、bootstrap、always skills 与技能摘要；session 历史只回放未 consolidate 的增量；长期信息则以 <code>MEMORY.md</code> / <code>HISTORY.md</code> 的形式压缩回注。</p>
+            <p>Miniclaw 控制 token 成本不是靠单个技巧，而是靠多层分流：system prompt 中只保留必要的 identity、bootstrap、always skills 与技能摘要；session 历史只回放未 consolidate 的增量；长期信息则以 <code>MEMORY.md</code> / <code>HISTORY.md</code> 的形式压缩回注。</p>
             <p>换句话说，它避免了三种高成本做法：避免把所有技能全文常驻、避免把全量对话历史不断重复投喂、避免把原始工具输出长期保存在主上下文里。这个思路很接近真实工程里的 selective retrieval 和 summarization 组合。</p>
             """
         ).strip(),
@@ -874,7 +874,7 @@ FAQ_ITEMS = [
         "modules": ["_build_runtime_context()", "finish_reason == error", "restrictToWorkspace"],
         "answer": dedent(
             """
-            <p>Nanobot 的做法有几个很明确的边界控制。第一，<code>_build_runtime_context()</code> 会把渠道、时间等运行时信息标成 metadata only，降低模型把环境信息误当新指令的概率。第二，发生 <code>finish_reason == error</code> 时，系统不会把错误回复继续持久化进 session，避免形成 poison context 的错误循环。</p>
+            <p>Miniclaw 的做法有几个很明确的边界控制。第一，<code>_build_runtime_context()</code> 会把渠道、时间等运行时信息标成 metadata only，降低模型把环境信息误当新指令的概率。第二，发生 <code>finish_reason == error</code> 时，系统不会把错误回复继续持久化进 session，避免形成 poison context 的错误循环。</p>
             <p>第三，bootstrap 文件、memory、工具结果分别处在不同入口，不是全部揉成一段文本；再加上 <code>restrictToWorkspace</code>、<code>allowFrom</code> 之类的边界配置，可以减少 prompt injection、context pollution 和高风险工具输出对后续轮次的长期污染。</p>
             """
         ).strip(),
@@ -886,7 +886,7 @@ FAQ_ITEMS = [
         "answer": dedent(
             """
             <p>如果继续往工程化方向推进，我会优先做四类增强。第一，把当前偏全局的处理锁收敛成按 session 粒度的并发控制，提高多会话吞吐。第二，在 provider 层建立更明确的 capability matrix，把 tool choice、thinking block、多模态、streaming 等差异做成能力协商与降级策略。</p>
-            <p>第三，在 memory 层引入来源标记、置信度和人工审阅钩子，降低错误长期固化的风险。第四，在 MCP 和慢工具侧加入健康探针、熔断、超时分类统计与 tracing，让外部依赖异常更容易被隔离和观测。这样既保留 Nanobot 的轻量风格，也能补齐长期运行系统最容易出问题的几块。</p>
+            <p>第三，在 memory 层引入来源标记、置信度和人工审阅钩子，降低错误长期固化的风险。第四，在 MCP 和慢工具侧加入健康探针、熔断、超时分类统计与 tracing，让外部依赖异常更容易被隔离和观测。这样既保留 Miniclaw 的轻量风格，也能补齐长期运行系统最容易出问题的几块。</p>
             """
         ).strip(),
         "tip": "<p>最稳的回答不是罗列新功能，而是围绕并发、兼容性、可观测性和状态安全四个维度去讲，这样更像真正做过 runtime 工程优化的人。</p>",
@@ -896,7 +896,7 @@ FAQ_ITEMS = [
 
 EXTRA_FAQ_ITEMS = [
     {
-        "question": "如果要给 Nanobot 做 benchmark，应该拿什么数据、看什么指标？",
+        "question": "如果要给 Miniclaw 做 benchmark，应该拿什么数据、看什么指标？",
         "modules": ["context.py", "memory.py", "providers/", "tooling"],
         "answer": dedent(
             """
@@ -907,15 +907,15 @@ EXTRA_FAQ_ITEMS = [
         "tip": "<p>面试时最好说成“财报业务指标 + 工程指标双评估”：不仅看答得对不对，还看数字有没有证据、长答案是否 grounded、成本是否可控、memory 是否真的降低了长上下文负担。</p>",
     },
     {
-        "question": "Nanobot 更适合什么具体使用场景？",
+        "question": "Miniclaw 更适合什么具体使用场景？",
         "modules": ["channels/", "heartbeat/", "MCP", "memory.py"],
         "answer": dedent(
             """
-            <p>如果把主场景收敛清楚，我会把 Nanobot 直接定义成“公司财报问答助手”，而不是泛化成什么都能做的聊天系统。它最适合处理：单家公司财报追问、多季度对比、管理层指引解释、电话会与正式披露口径对照，以及需要反复回到原文表格和章节的长答案生成。</p>
+            <p>如果把主场景收敛清楚，我会把 Miniclaw 直接定义成“公司财报问答助手”，而不是泛化成什么都能做的聊天系统。它最适合处理：单家公司财报追问、多季度对比、管理层指引解释、电话会与正式披露口径对照，以及需要反复回到原文表格和章节的长答案生成。</p>
             <p>从项目结构看，这种适配性来自几层组合：<code>ContextBuilder</code> 负责把当前问题和历史状态拼起来，<code>Session</code> 与 <code>Memory</code> 负责跨轮延续，MCP 和内建 tools 负责接入财报文件、检索服务或外部资料源，heartbeat / cron 还可以扩展成公告巡检和例行更新。所以如果你要把它讲成行业应用，我会优先讲“财报研究助理”而不是“通用聊天机器人”。</p>
             """
         ).strip(),
-        "tip": "<p>最稳的讲法是先把场景钉死在“财报问答”，再说明为什么这个场景天然需要上下文、工具、记忆和可追溯证据，而这些正好是 Nanobot 的强项。</p>",
+        "tip": "<p>最稳的讲法是先把场景钉死在“财报问答”，再说明为什么这个场景天然需要上下文、工具、记忆和可追溯证据，而这些正好是 Miniclaw 的强项。</p>",
     },
     {
         "question": "Memory 如何帮助长上下文任务做低幻觉、可解释的长答案生成，尤其是财报、政策和法律类文档？",
@@ -923,7 +923,7 @@ EXTRA_FAQ_ITEMS = [
         "answer": dedent(
             """
             <p>在高风险长文档任务里，memory 不应该直接替代原文证据，而应该承担“压缩导航信息、保留稳定事实、减少重复检索”的角色。比如财报场景里，memory 可以记录公司主体、季度、关键表格位置、已经确认的口径差异；政策场景里，可以记录法规层级、发布日期、适用对象和版本变更；法律场景里，可以记录条款编号、争议焦点、已定位的法条或合同段落。</p>
-            <p>真正的低幻觉长答案，应该依赖“原文证据块 + memory 中的结构化导航”共同生成。也就是说，memory 负责告诉系统去哪里找、哪些结论已经验证过，而最终回答仍要回到原始财报表格、政策条文或法律条款本身。Nanobot 当前的 <code>session 增量历史 + MEMORY.md/HISTORY.md + tool result 回灌</code> 结构，很适合向这个方向扩展：让 memory 成为检索与压缩层，而不是脱离证据的一手事实来源。</p>
+            <p>真正的低幻觉长答案，应该依赖“原文证据块 + memory 中的结构化导航”共同生成。也就是说，memory 负责告诉系统去哪里找、哪些结论已经验证过，而最终回答仍要回到原始财报表格、政策条文或法律条款本身。Miniclaw 当前的 <code>session 增量历史 + MEMORY.md/HISTORY.md + tool result 回灌</code> 结构，很适合向这个方向扩展：让 memory 成为检索与压缩层，而不是脱离证据的一手事实来源。</p>
             """
         ).strip(),
         "tip": "<p>建议把这题讲成一句原则：memory 负责压缩与路由，不直接替代证据原文。这样会比泛泛说“memory 能防幻觉”更像做过真实系统设计。</p>",
@@ -933,7 +933,7 @@ EXTRA_FAQ_ITEMS = [
         "modules": ["runtime context", "session/manager.py", "HISTORY.md", "MEMORY.md", "skills.py"],
         "answer": dedent(
             """
-            <p>如果沿着 Nanobot 现有结构继续深化，我会把 memory 至少拆成四层。第一层是<strong>L0 运行时工作层</strong>，装当前问题、最新检索片段、工具 observation、临时计划，这一层是强时效的，不做长期持久化。第二层是<strong>L1 会话工作层</strong>，装当前 session 中尚未 consolidate 的 recent turns、未完成子任务和局部共指关系，对应项目里的 <code>Session.get_history()</code>。</p>
+            <p>如果沿着 Miniclaw 现有结构继续深化，我会把 memory 至少拆成四层。第一层是<strong>L0 运行时工作层</strong>，装当前问题、最新检索片段、工具 observation、临时计划，这一层是强时效的，不做长期持久化。第二层是<strong>L1 会话工作层</strong>，装当前 session 中尚未 consolidate 的 recent turns、未完成子任务和局部共指关系，对应项目里的 <code>Session.get_history()</code>。</p>
             <p>第三层是<strong>L2 事件/文档摘要层</strong>，装阶段性结论、章节摘要、条款索引、表格定位、时间线和来源指针，更接近 <code>HISTORY.md</code> 这种 episodic memory。第四层是<strong>L3 稳定语义层</strong>，装用户偏好、长期稳定事实、长期规则和已确认的高置信知识，更接近 <code>MEMORY.md</code>。如果再往外扩一层，<code>AGENTS.md</code>、<code>TOOLS.md</code>、skills 这类内容更适合视为“策略与能力层”，它们影响上下文，但不应该和用户记忆混在一起。</p>
             """
         ).strip(),
@@ -945,17 +945,17 @@ EXTRA_FAQ_ITEMS = [
         "answer": dedent(
             """
             <p>一个稳妥的原则是：<strong>先给高可靠、可验证的层，再给压缩层与偏好层。</strong> 对财报、政策、法律这类高风险问答，第一优先级应该永远是当前问题对应的原文证据块和最新 tool result，也就是 L0 运行时工作层；第二优先级才是 L1 会话工作层，用来解决“刚才提到的那家公司/那条法规/那份合同”这种局部上下文连续性。</p>
-            <p>只有当回答需要跨轮延续，才引入 L2 事件摘要层；而 L3 稳定语义层更适合补充偏好、格式、已确认长期事实。换句话说，高风险问题绝不能只靠 memory 给答案，必须先把 source-of-truth 层拿出来，再让 memory 负责压缩与补全。Nanobot 现有设计里，最该坚持的顺序就是：原文 observation → recent session → HISTORY 摘要 → MEMORY 稳定事实。</p>
+            <p>只有当回答需要跨轮延续，才引入 L2 事件摘要层；而 L3 稳定语义层更适合补充偏好、格式、已确认长期事实。换句话说，高风险问题绝不能只靠 memory 给答案，必须先把 source-of-truth 层拿出来，再让 memory 负责压缩与补全。Miniclaw 现有设计里，最该坚持的顺序就是：原文 observation → recent session → HISTORY 摘要 → MEMORY 稳定事实。</p>
             """
         ).strip(),
         "tip": "<p>这题很适合讲“source of truth hierarchy”。如果面试官继续追问，你可以直接补一句：高风险答案不能只读 <code>MEMORY.md</code>，必须回到原始条文、表格或证据块。</p>",
     },
     {
-        "question": "Nanobot 的上下文注入机制到底是什么？",
+        "question": "Miniclaw 的上下文注入机制到底是什么？",
         "modules": ["build_system_prompt()", "_build_runtime_context()", "build_messages()", "add_tool_result()"],
         "answer": dedent(
             """
-            <p>Nanobot 的上下文注入不是把所有信息拼成一大段字符串，而是一个有层次的注入流水线。第一步是 <code>build_system_prompt()</code>，把 identity、bootstrap 文件、memory、always skills 和技能摘要放进 system 层；第二步是从 <code>Session.get_history()</code> 取出 <code>last_consolidated</code> 之后的 recent turns，作为会话层；第三步是 <code>_build_runtime_context()</code> 把时间、渠道、chat id 等元数据标成 metadata only，再通过 <code>build_messages()</code> 和当前用户输入一起形成 user message。</p>
+            <p>Miniclaw 的上下文注入不是把所有信息拼成一大段字符串，而是一个有层次的注入流水线。第一步是 <code>build_system_prompt()</code>，把 identity、bootstrap 文件、memory、always skills 和技能摘要放进 system 层；第二步是从 <code>Session.get_history()</code> 取出 <code>last_consolidated</code> 之后的 recent turns，作为会话层；第三步是 <code>_build_runtime_context()</code> 把时间、渠道、chat id 等元数据标成 metadata only，再通过 <code>build_messages()</code> 和当前用户输入一起形成 user message。</p>
             <p>进入主循环后，assistant 的 tool call 与 tool result 也不会丢失，而是通过 <code>add_assistant_message()</code> 和 <code>add_tool_result()</code> 继续回灌到消息链里，成为下一轮推理的 observation 层。所以它本质上是“system 层 + session 层 + runtime metadata 层 + observation 层”的结构化注入机制，而不是无类型文本拼接。</p>
             """
         ).strip(),
@@ -966,7 +966,7 @@ EXTRA_FAQ_ITEMS = [
 
 ADVANCED_FAQ_ITEMS = [
     {
-        "question": "如果要把 Nanobot 讲成一条完整的财报问答链路，你会怎么从用户提问讲到最终回答？",
+        "question": "如果要把 Miniclaw 讲成一条完整的财报问答链路，你会怎么从用户提问讲到最终回答？",
         "modules": ["channels/", "_dispatch()", "_process_message()", "ContextBuilder", "_run_agent_loop()"],
         "answer": dedent(
             """
@@ -982,18 +982,18 @@ ADVANCED_FAQ_ITEMS = [
         "answer": dedent(
             """
             <p>我不会一上来只怪 embedding 或模型，而是先按 <strong>query、index、retrieval、rerank、injection</strong> 五层排查。query 层可以做公司名、ticker、季度、指标口径归一化；index 层要按财报结构分块，区分 MD&amp;A、三张表、segment disclosure、guidance 和电话会原话；retrieval 层可以做 hybrid search，把关键词精确匹配和语义召回结合起来；rerank 层要把“是否真回答当前问题”放在更高优先级；injection 层则要避免把一堆长块生硬塞回上下文，最好只回灌证据 span 和来源指针。</p>
-            <p>放到 Nanobot 结构里，最合适的落点不是把检索逻辑硬写进 agent loop，而是把它做成工具层或 MCP 扩展层。这样主 loop 仍然只负责编排，而财报检索、表格读取、重排序和 citation 生成都可以作为外接能力演进，既不污染核心 runtime，也便于后续替换实现。</p>
+            <p>放到 Miniclaw 结构里，最合适的落点不是把检索逻辑硬写进 agent loop，而是把它做成工具层或 MCP 扩展层。这样主 loop 仍然只负责编排，而财报检索、表格读取、重排序和 citation 生成都可以作为外接能力演进，既不污染核心 runtime，也便于后续替换实现。</p>
             """
         ).strip(),
         "tip": "<p>稳妥的讲法是：先优化 query 和 chunk，再看召回与精排，最后看证据注入。这样能体现你不是把“检索效果不好”当成单点模型问题。</p>",
     },
     {
-        "question": "如果后续要给 Nanobot 接一层 RAG / 检索能力，你会怎样设计 chunk、召回、rerank 和 citation？",
+        "question": "如果后续要给 Miniclaw 接一层 RAG / 检索能力，你会怎样设计 chunk、召回、rerank 和 citation？",
         "modules": ["MCP", "ToolRegistry", "add_tool_result()", "ContextBuilder"],
         "answer": dedent(
             """
             <p>如果场景是财报问答，我不会做统一固定长度 chunk，而会做<strong>结构感知切块</strong>。比如把三张表、MD&amp;A、风险因素、segment、guidance、电话会 Q&amp;A 分开切，并保留文档名、章节名、页码、时间点、口径类型这些 metadata。召回阶段可以先按公司、季度、文档类型过滤，再做 hybrid search；精排阶段重点看当前问题是不是在问数字、原因解释还是管理层口径，因为三类问题对应的证据来源不一样。</p>
-            <p>Rerank 之后，我会尽量只把 top evidence spans 和 citation metadata 注入 L0 运行时层，而不是把整份文档长块扔进 prompt。对 Nanobot 来说，最自然的接口是 <code>search_filings</code>、<code>read_evidence_span</code>、<code>read_table</code>、<code>rerank_evidence</code> 这类工具，然后通过 <code>add_tool_result()</code> 回灌 observation。这样 RAG 不是一个单独黑盒，而是能被 agent loop 逐步观测和调度的证据管道。</p>
+            <p>Rerank 之后，我会尽量只把 top evidence spans 和 citation metadata 注入 L0 运行时层，而不是把整份文档长块扔进 prompt。对 Miniclaw 来说，最自然的接口是 <code>search_filings</code>、<code>read_evidence_span</code>、<code>read_table</code>、<code>rerank_evidence</code> 这类工具，然后通过 <code>add_tool_result()</code> 回灌 observation。这样 RAG 不是一个单独黑盒，而是能被 agent loop 逐步观测和调度的证据管道。</p>
             """
         ).strip(),
         "tip": "<p>回答时一定要把 citation 一起讲出来。财报场景里，好的 RAG 不是“召回到内容”就结束，而是要能把证据定位和答案生成一起闭环。</p>",
@@ -1003,7 +1003,7 @@ ADVANCED_FAQ_ITEMS = [
         "modules": ["memory.py", "MEMORY.md", "HISTORY.md"],
         "answer": dedent(
             """
-            <p>因为长期状态不只是“方便召回”，还涉及<strong>可审计、可编辑、可解释</strong>。Nanobot 当前用 <code>MEMORY.md</code> 和 <code>HISTORY.md</code> 这种文件式持久化，虽然简单，但有一个很大的优点：人能直接读、能直接改、能看见模型到底把什么写成了长期状态。这对早期系统和高风险场景非常重要。</p>
+            <p>因为长期状态不只是“方便召回”，还涉及<strong>可审计、可编辑、可解释</strong>。Miniclaw 当前用 <code>MEMORY.md</code> 和 <code>HISTORY.md</code> 这种文件式持久化，虽然简单，但有一个很大的优点：人能直接读、能直接改、能看见模型到底把什么写成了长期状态。这对早期系统和高风险场景非常重要。</p>
             <p>向量数据库更适合做“相似记忆召回索引”，不适合天然充当唯一 source of truth。因为一旦只剩向量，记忆的来源、版本、置信度和具体 wording 会更难审计。更稳的做法是：结构化或文本化的长期记忆仍然保留明确来源与版本，向量索引只是它的检索层。这样才能同时兼顾召回效率与长期状态治理。</p>
             """
         ).strip(),
@@ -1014,7 +1014,7 @@ ADVANCED_FAQ_ITEMS = [
         "modules": ["MemoryConsolidator", "save_memory", "HISTORY.md", "MEMORY.md"],
         "answer": dedent(
             """
-            <p>如果沿着 Nanobot 当前的 consolidate 流继续优化，我会把记忆重要性至少看五个维度：<strong>新颖性</strong>，是不是第一次出现；<strong>稳定性</strong>，它是短期 observation 还是长期有效事实；<strong>决策影响</strong>，它是否改变了后续回答或路由；<strong>复用概率</strong>，后续轮次是否大概率还会用到；<strong>来源可靠性</strong>，它来自原文证据、工具结果还是模型推断。</p>
+            <p>如果沿着 Miniclaw 当前的 consolidate 流继续优化，我会把记忆重要性至少看五个维度：<strong>新颖性</strong>，是不是第一次出现；<strong>稳定性</strong>，它是短期 observation 还是长期有效事实；<strong>决策影响</strong>，它是否改变了后续回答或路由；<strong>复用概率</strong>，后续轮次是否大概率还会用到；<strong>来源可靠性</strong>，它来自原文证据、工具结果还是模型推断。</p>
             <p>高分内容才值得进入 <code>MEMORY.md</code> 这类长期稳定层；中等价值但有阶段意义的内容更适合进入 <code>HISTORY.md</code>；噪声 observation 和一次性中间过程则应该留在 session 或直接丢弃。这样才能避免“什么都记住”，最后把 memory 变成另一个低质量长上下文垃圾桶。</p>
             """
         ).strip(),
@@ -1025,7 +1025,7 @@ ADVANCED_FAQ_ITEMS = [
         "modules": ["on_progress", "build_messages()", "providers/", "tools"],
         "answer": dedent(
             """
-            <p>我会先区分“首 token 慢”和“首反馈慢”是不是同一件事。对 Nanobot 这种 runtime 来说，用户最先需要的未必是最终答案 token，也可以是“正在读取哪份财报、正在比较哪几个季度”的 progress 信号。所以第一步是把进度提示前移，尽量在真正进入长耗时 provider 调用或慢工具之前，就先通过 <code>on_progress</code> 发出可读的阶段提示。</p>
+            <p>我会先区分“首 token 慢”和“首反馈慢”是不是同一件事。对 Miniclaw 这种 runtime 来说，用户最先需要的未必是最终答案 token，也可以是“正在读取哪份财报、正在比较哪几个季度”的 progress 信号。所以第一步是把进度提示前移，尽量在真正进入长耗时 provider 调用或慢工具之前，就先通过 <code>on_progress</code> 发出可读的阶段提示。</p>
             <p>如果确实是模型首 token 慢，我会从三层优化：一是<strong>上下文减重</strong>，减少无关技能、长历史和长 observation 注入；二是<strong>provider 与工具预热</strong>，避免第一次请求才建立连接或准备 schema；三是<strong>证据注入更轻</strong>，不要把整段长文直接喂进去，而是先回灌 evidence span 和 citation。也就是说，优化的不只是生成端，而是整条运行链路的首个可感知反馈。</p>
             """
         ).strip(),
@@ -1037,7 +1037,7 @@ ADVANCED_FAQ_ITEMS = [
         "answer": dedent(
             """
             <p>这类问题本质上是<strong>版本与时效性治理</strong>。我不会让 memory 只存“结论”，而会尽量存“带来源和时间的结论”。比如记忆里不只写“毛利率为 X”，而是写成“截至 2025Q4，在 10-Q 第 N 页、某张表里，毛利率为 X”。这样当新季度发布时，系统才能知道哪一条是旧口径，哪一条是新披露。</p>
-            <p>对 Nanobot 来说，更稳的策略是把长期记忆视为导航层和背景层，而不是最终 source of truth。真正回答当前季度问题时，还是要优先回到最新 filing 的原文 observation；如果发现旧 memory 与最新证据冲突，就应该让最新证据优先，并把旧记忆标记为过期、被 superseded，或者只保留在 history 层而不再进入稳定 memory 层。</p>
+            <p>对 Miniclaw 来说，更稳的策略是把长期记忆视为导航层和背景层，而不是最终 source of truth。真正回答当前季度问题时，还是要优先回到最新 filing 的原文 observation；如果发现旧 memory 与最新证据冲突，就应该让最新证据优先，并把旧记忆标记为过期、被 superseded，或者只保留在 history 层而不再进入稳定 memory 层。</p>
             """
         ).strip(),
         "tip": "<p>回答时最好明确一句：memory 必须带时间戳和来源指针，否则它很容易把旧披露错当成当前事实。</p>",
@@ -1048,7 +1048,7 @@ ADVANCED_FAQ_ITEMS = [
         "answer": dedent(
             """
             <p>如果走上线路线，我会把工程化补成三条线。第一条是<strong>CI/CD</strong>：每次改 provider、prompt、memory 或工具层逻辑时，都跑一套固定财报问答回归集，至少看答案正确性、citation 命中率、延迟和 token 成本，再决定是否放行。第二条是<strong>可观测性</strong>：把每轮调用的 provider、tool、重试、超时、finish reason、memory 写入、citation 来源、成本和 wall-clock latency 都打进 trace。</p>
-            <p>第三条是<strong>版本与回放</strong>：对 prompt、provider 配置、tool schema、memory 写入格式都做版本标记，并允许用同一批样本回放旧版与新版结果。这一点对 Nanobot 很关键，因为它不是单一模型接口，而是“上下文 + 记忆 + 工具 + provider”整条链路。没有系统级回归，你很难知道某次优化到底是提升了 grounded answer，还是只是把答案写得更像对的。</p>
+            <p>第三条是<strong>版本与回放</strong>：对 prompt、provider 配置、tool schema、memory 写入格式都做版本标记，并允许用同一批样本回放旧版与新版结果。这一点对 Miniclaw 很关键，因为它不是单一模型接口，而是“上下文 + 记忆 + 工具 + provider”整条链路。没有系统级回归，你很难知道某次优化到底是提升了 grounded answer，还是只是把答案写得更像对的。</p>
             """
         ).strip(),
         "tip": "<p>面试里最好把这题讲成“回归集 + trace + 版本回放”三件套。这样会比泛泛说‘加监控、加测试’更像真正能落地上线的人。</p>",
@@ -1064,9 +1064,9 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "AgentLoop.__init__ 对应节选",
-                "file": "nanobot/agent/loop.py",
+                "file": "miniclaw/agent/loop.py",
                 "line_range": "L1316-L1432",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py#L1316-L1432",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/loop.py#L1316-L1432",
                 "code": dedent(
                     """
                     def __init__(self, *, provider, workspace, ...):
@@ -1093,9 +1093,9 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "_register_default_tools() 节选",
-                "file": "nanobot/agent/loop.py",
+                "file": "miniclaw/agent/loop.py",
                 "line_range": "L1433-L1468",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py#L1433-L1468",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/loop.py#L1433-L1468",
                 "code": dedent(
                     """
                     def _register_default_tools(self) -> None:
@@ -1118,9 +1118,9 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "_connect_mcp() 节选",
-                "file": "nanobot/agent/loop.py",
+                "file": "miniclaw/agent/loop.py",
                 "line_range": "L1470-L1515",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py#L1470-L1515",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/loop.py#L1470-L1515",
                 "code": dedent(
                     """
                     async def _connect_mcp(self) -> None:
@@ -1144,9 +1144,9 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "_set_tool_context() 节选",
-                "file": "nanobot/agent/loop.py",
+                "file": "miniclaw/agent/loop.py",
                 "line_range": "L1517-L1521",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py#L1517-L1521",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/loop.py#L1517-L1521",
                 "code": dedent(
                     """
                     def _set_tool_context(self, msg: InboundMessage) -> None:
@@ -1162,9 +1162,9 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "helper 函数节选",
-                "file": "nanobot/agent/loop.py",
+                "file": "miniclaw/agent/loop.py",
                 "line_range": "L1523-L1549",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py#L1523-L1549",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/loop.py#L1523-L1549",
                 "code": dedent(
                     """
                     def _strip_think(self, text: str | None) -> str:
@@ -1182,9 +1182,9 @@ SOURCE_SNIPPETS = {
             },
             {
                 "label": "progress streaming 使用点",
-                "file": "nanobot/agent/loop.py",
+                "file": "miniclaw/agent/loop.py",
                 "line_range": "L1593-L1604",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py#L1593-L1604",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/loop.py#L1593-L1604",
                 "code": dedent(
                     """
                     if progress:
@@ -1199,13 +1199,13 @@ SOURCE_SNIPPETS = {
             },
         ]
     },
-    "36-_run_agent_loopnanobot-的推理执行闭环": {
+    "36-_run_agent_loopminiclaw-的推理执行闭环": {
         "snippets": [
             {
                 "label": "_run_agent_loop() 主循环节选",
-                "file": "nanobot/agent/loop.py",
+                "file": "miniclaw/agent/loop.py",
                 "line_range": "L1552-L1669",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py#L1552-L1669",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/loop.py#L1552-L1669",
                 "code": dedent(
                     """
                     async def _run_agent_loop(self, messages, *, progress=None):
@@ -1234,9 +1234,9 @@ SOURCE_SNIPPETS = {
             },
             {
                 "label": "防污染与最大迭代保护",
-                "file": "nanobot/agent/loop.py",
+                "file": "miniclaw/agent/loop.py",
                 "line_range": "L1657-L1669",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py#L1657-L1669",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/loop.py#L1657-L1669",
                 "code": dedent(
                     """
                     if response.finish_reason == "error":
@@ -1255,9 +1255,9 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "run() 节选",
-                "file": "nanobot/agent/loop.py",
+                "file": "miniclaw/agent/loop.py",
                 "line_range": "L1675-L1715",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py#L1675-L1715",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/loop.py#L1675-L1715",
                 "code": dedent(
                     """
                     async def run(self) -> None:
@@ -1278,9 +1278,9 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "_dispatch() 节选",
-                "file": "nanobot/agent/loop.py",
+                "file": "miniclaw/agent/loop.py",
                 "line_range": "L1767-L1805",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py#L1767-L1805",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/loop.py#L1767-L1805",
                 "code": dedent(
                     """
                     async def _dispatch(self, msg: InboundMessage) -> None:
@@ -1300,9 +1300,9 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "system message 分支",
-                "file": "nanobot/agent/loop.py",
+                "file": "miniclaw/agent/loop.py",
                 "line_range": "L1845-L1884",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py#L1845-L1884",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/loop.py#L1845-L1884",
                 "code": dedent(
                     """
                     async def _process_message(self, msg: InboundMessage, *, progress=None) -> OutboundMessage:
@@ -1318,9 +1318,9 @@ SOURCE_SNIPPETS = {
             },
             {
                 "label": "正常消息处理主路径",
-                "file": "nanobot/agent/loop.py",
+                "file": "miniclaw/agent/loop.py",
                 "line_range": "L1885-L1996",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/loop.py#L1885-L1996",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/loop.py#L1885-L1996",
                 "code": dedent(
                     """
                     self._set_tool_context(msg)
@@ -1345,9 +1345,9 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "Session.add_message() 节选",
-                "file": "nanobot/session/manager.py",
+                "file": "miniclaw/session/manager.py",
                 "line_range": "L737-L776",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/session/manager.py#L737-L776",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/session/manager.py#L737-L776",
                 "code": dedent(
                     """
                     def add_message(self, role: str, content: str, **kwargs):
@@ -1364,9 +1364,9 @@ SOURCE_SNIPPETS = {
             },
             {
                 "label": "Session.get_history() 节选",
-                "file": "nanobot/session/manager.py",
+                "file": "miniclaw/session/manager.py",
                 "line_range": "L845-L864",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/session/manager.py#L845-L864",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/session/manager.py#L845-L864",
                 "code": dedent(
                     """
                     def get_history(self) -> list[dict]:
@@ -1384,9 +1384,9 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "ContextBuilder.__init__() 节选",
-                "file": "nanobot/agent/context.py",
+                "file": "miniclaw/agent/context.py",
                 "line_range": "L635-L646",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py#L635-L646",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/context.py#L635-L646",
                 "code": dedent(
                     """
                     class ContextBuilder:
@@ -1403,9 +1403,9 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "build_system_prompt() 节选",
-                "file": "nanobot/agent/context.py",
+                "file": "miniclaw/agent/context.py",
                 "line_range": "L647-L686",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py#L647-L686",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/context.py#L647-L686",
                 "code": dedent(
                     """
                     def build_system_prompt(self) -> str:
@@ -1434,16 +1434,16 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "_get_identity() 节选",
-                "file": "nanobot/agent/context.py",
+                "file": "miniclaw/agent/context.py",
                 "line_range": "L688-L748",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py#L688-L748",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/context.py#L688-L748",
                 "code": dedent(
                     """
                     def _get_identity(self) -> str:
                         workspace_path = str(self.workspace.expanduser().resolve())
                         system = platform.system()
 
-                        return f\"\"\"You are Nanobot, an AI coding agent.
+                        return f\"\"\"You are Miniclaw, an AI coding agent.
 
                         ## Runtime
                         - OS: {system}
@@ -1462,9 +1462,9 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "_build_runtime_context() 节选",
-                "file": "nanobot/agent/context.py",
+                "file": "miniclaw/agent/context.py",
                 "line_range": "L756-L764",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py#L756-L764",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/context.py#L756-L764",
                 "code": dedent(
                     """
                     def _build_runtime_context(self, *, channel: str, chat_id: str) -> str:
@@ -1482,9 +1482,9 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "_load_bootstrap_files() 节选",
-                "file": "nanobot/agent/context.py",
+                "file": "miniclaw/agent/context.py",
                 "line_range": "L766-L782",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py#L766-L782",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/context.py#L766-L782",
                 "code": dedent(
                     """
                     def _load_bootstrap_files(self) -> str:
@@ -1505,9 +1505,9 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "build_messages() 节选",
-                "file": "nanobot/agent/context.py",
+                "file": "miniclaw/agent/context.py",
                 "line_range": "L784-L826",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py#L784-L826",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/context.py#L784-L826",
                 "code": dedent(
                     """
                     def build_messages(self, *, history, user_text, attachments=None, channel, chat_id):
@@ -1529,9 +1529,9 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "_build_user_content() 节选",
-                "file": "nanobot/agent/context.py",
+                "file": "miniclaw/agent/context.py",
                 "line_range": "L828-L862",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py#L828-L862",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/context.py#L828-L862",
                 "code": dedent(
                     """
                     def _build_user_content(self, *, user_text: str, attachments=None):
@@ -1554,9 +1554,9 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "add_tool_result() / add_assistant_message()",
-                "file": "nanobot/agent/context.py",
+                "file": "miniclaw/agent/context.py",
                 "line_range": "L864-L905",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/context.py#L864-L905",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/context.py#L864-L905",
                 "code": dedent(
                     """
                     def add_tool_result(self, messages, tool_call_id, name, result):
@@ -1583,9 +1583,9 @@ SOURCE_SNIPPETS = {
         "snippets": [
             {
                 "label": "MemoryStore.consolidate() 节选",
-                "file": "nanobot/agent/memory.py",
+                "file": "miniclaw/agent/memory.py",
                 "line_range": "L1134-L1238",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/memory.py#L1134-L1238",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/memory.py#L1134-L1238",
                 "code": dedent(
                     """
                     async def consolidate(self, messages, provider, model) -> bool:
@@ -1610,9 +1610,9 @@ SOURCE_SNIPPETS = {
             },
             {
                 "label": "MemoryConsolidator 注入点",
-                "file": "nanobot/agent/memory.py",
+                "file": "miniclaw/agent/memory.py",
                 "line_range": "L1293-L1329",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/memory.py#L1293-L1329",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/memory.py#L1293-L1329",
                 "code": dedent(
                     """
                     class MemoryConsolidator:
@@ -1626,9 +1626,9 @@ SOURCE_SNIPPETS = {
             },
             {
                 "label": "按 token / turn 触发 consolidate",
-                "file": "nanobot/agent/memory.py",
+                "file": "miniclaw/agent/memory.py",
                 "line_range": "L1457-L1513",
-                "url": "https://github.com/HKUDS/nanobot/blob/main/nanobot/agent/memory.py#L1457-L1513",
+                "url": "https://github.com/MMJTT/Miniclaw/blob/main/miniclaw/agent/memory.py#L1457-L1513",
                 "code": dedent(
                     """
                     async def maybe_consolidate_session(self, session) -> bool:
@@ -3249,7 +3249,7 @@ SCRIPT = """
   const drawerBrief = document.getElementById('drawerBrief');
   const drawerDefinition = document.getElementById('drawerDefinition');
   const drawerScene = document.getElementById('drawerScene');
-  const drawerNanobot = document.getElementById('drawerNanobot');
+  const drawerMiniclaw = document.getElementById('drawerMiniclaw');
   const drawerChips = document.getElementById('drawerChips');
   const drawerNote = document.getElementById('drawerNote');
   const topLink = document.getElementById('topLink');
@@ -3392,16 +3392,16 @@ SCRIPT = """
       drawerBrief.textContent = entry.brief;
       drawerDefinition.textContent = entry.definition;
       drawerScene.textContent = entry.scene || '这个词主要用于帮助理解当前问题在财报问答中的含义。';
-      drawerNanobot.textContent = entry.nanobot || '这个词更适合作为 Nanobot 的上下文、记忆或工具层辅助概念。';
+      drawerMiniclaw.textContent = entry.miniclaw || '这个词更适合作为 Miniclaw 的上下文、记忆或工具层辅助概念。';
       renderChips(['相关术语'].concat(entry.related || []));
-      drawerNote.textContent = '提示：如果你正在准备面试，可以先用一句话讲清它，再用“在财报问答里怎么理解”和“在 Nanobot 中对应哪里”两段把它讲深。';
+      drawerNote.textContent = '提示：如果你正在准备面试，可以先用一句话讲清它，再用“在财报问答里怎么理解”和“在 Miniclaw 中对应哪里”两段把它讲深。';
     } else {
       drawerCategory.textContent = '未收录';
       drawerTitle.textContent = term;
       drawerBrief.textContent = '内置 Glossary 暂未收录该词';
       drawerDefinition.textContent = '页面内没有为这个词准备专门词条。你可以先结合所在段落把它理解成一个局部概念，再使用“页内搜索”或“外部搜索”继续确认它在当前上下文中的具体含义。';
       drawerScene.textContent = '如果这个词出现在财报问答里，建议先判断它是财务指标、披露文件、检索概念，还是 Agent 系统内部机制。';
-      drawerNanobot.textContent = '如果它和上下文、记忆、工具或证据有关，可以继续沿着 ContextBuilder、Session、Memory、tool result 这条主线理解。';
+      drawerMiniclaw.textContent = '如果它和上下文、记忆、工具或证据有关，可以继续沿着 ContextBuilder、Session、Memory、tool result 这条主线理解。';
       renderChips(['未收录', '可继续外部搜索']);
       drawerNote.textContent = '提示：没有词条并不代表这个词不重要，只是当前 Glossary 没有把它收录成固定概念。';
     }
@@ -3580,7 +3580,7 @@ SCRIPT = """
         entry.brief,
         entry.definition,
         entry.scene || '',
-        entry.nanobot || '',
+        entry.miniclaw || '',
         entry.category_label || '',
       ].concat(entry.aliases || []).join(' ').toLowerCase();
       const categoryMatched = activeGlossaryCategory === 'all' || category === activeGlossaryCategory;
@@ -4204,7 +4204,7 @@ def build_faq_html() -> str:
                     <p class="faq-intent">{intent}</p>
                     <p class="faq-label">可能的追问</p>
                     <ul class="faq-followups">{follow_up_items}</ul>
-                    <p class="faq-label">结合 Nanobot 的回答</p>
+                    <p class="faq-label">结合 Miniclaw 的回答</p>
                     {item["answer"]}
                     <p class="faq-label">面试表达建议</p>
                     {item["tip"]}
@@ -4218,7 +4218,7 @@ def build_faq_html() -> str:
         <section class="report-panel faq-panel" id="high-frequency-interview-questions">
           <p class="eyebrow">Interview FAQ</p>
           <h2>高频面试问题（结合项目回答）</h2>
-          <p class="lead">每个问题都直接贴住 Nanobot 的文件边界、主执行流与工程取舍来回答。现在除了展开式回答，还额外给了 30 秒快答、面试官关注点和可能的追问，适合临近面试快速刷题。</p>
+          <p class="lead">每个问题都直接贴住 Miniclaw 的文件边界、主执行流与工程取舍来回答。现在除了展开式回答，还额外给了 30 秒快答、面试官关注点和可能的追问，适合临近面试快速刷题。</p>
           <div class="faq-toolbar">
             <label class="search-field faq-search-field" for="faqSearch">
               <span>FAQ 检索</span>
@@ -4301,12 +4301,12 @@ def build_eval_scenarios_html() -> str:
         <section class="report-panel" id="scenario-and-benchmark">
           <p class="eyebrow">Use Cases & Evaluation</p>
           <h2>使用场景、Benchmark 与 Memory 分层视角</h2>
-          <p class="lead">这份页面现在把 Nanobot 的主场景明确收敛到“公司财报问答助手”。因此这里不再泛泛谈多行业，而是直接回答：用什么财报数据测、适合哪些财报分析子任务、memory 怎么分层，以及生成长答案时该优先引用哪一层。</p>
+          <p class="lead">这份页面现在把 Miniclaw 的主场景明确收敛到“公司财报问答助手”。因此这里不再泛泛谈多行业，而是直接回答：用什么财报数据测、适合哪些财报分析子任务、memory 怎么分层，以及生成长答案时该优先引用哪一层。</p>
           <h3>适用场景</h3>
           <div class="insight-grid">
             <article class="insight-card">
               <h3>单家公司财报问答</h3>
-              <p>适合反复追问同一家公司最近一季或最近一年的收入、毛利率、现金流、指引和管理层口径。Nanobot 的 session 与 memory 分层可以减少重复说明公司主体、季度和表格位置。</p>
+              <p>适合反复追问同一家公司最近一季或最近一年的收入、毛利率、现金流、指引和管理层口径。Miniclaw 的 session 与 memory 分层可以减少重复说明公司主体、季度和表格位置。</p>
             </article>
             <article class="insight-card">
               <h3>跨季度对比分析</h3>
@@ -4324,7 +4324,7 @@ def build_eval_scenarios_html() -> str:
                 <th>任务面</th>
                 <th>建议数据</th>
                 <th>核心指标</th>
-                <th>为什么适合 Nanobot</th>
+                <th>为什么适合 Miniclaw</th>
               </tr>
             </thead>
             <tbody>
@@ -4415,11 +4415,11 @@ def build_interview_playbook_html() -> str:
         <section class="report-panel" id="interview-playbook">
           <p class="eyebrow">Answer Framework</p>
           <h2>面试速记与答题框架</h2>
-          <p class="lead">如果你时间不多，建议先看这一节。它的目标不是替代源码，而是帮你把 Nanobot 压成可复述的答题框架：30 秒能说清是什么，2 分钟能说清为什么这样设计，再把证据落回正文和右侧源码。</p>
+          <p class="lead">如果你时间不多，建议先看这一节。它的目标不是替代源码，而是帮你把 Miniclaw 压成可复述的答题框架：30 秒能说清是什么，2 分钟能说清为什么这样设计，再把证据落回正文和右侧源码。</p>
           <div class="framework-grid">
             <article class="framework-card">
               <h3>30 秒版本</h3>
-              <p>Nanobot 可以概括成一个面向长期运行场景的 agent runtime。它不是单轮 chat wrapper，而是把 <code>ContextBuilder</code>、session、memory、tool calling、provider abstraction 和 channel adapter 组织成一条可持续执行的主循环。放到当前页面设定里，它最适合讲成“公司财报问答助手”。</p>
+              <p>Miniclaw 可以概括成一个面向长期运行场景的 agent runtime。它不是单轮 chat wrapper，而是把 <code>ContextBuilder</code>、session、memory、tool calling、provider abstraction 和 channel adapter 组织成一条可持续执行的主循环。放到当前页面设定里，它最适合讲成“公司财报问答助手”。</p>
             </article>
             <article class="framework-card">
               <h3>2 分钟版本</h3>
@@ -4549,7 +4549,7 @@ def build_new_sections_html() -> str:
         <section class="report-panel glossary-panel" id="glossary">
           <p class="eyebrow">Glossary</p>
           <h2>术语表（Glossary）</h2>
-          <p class="lead">内置 {len(GLOSSARY)} 个术语解释，覆盖 Agent Runtime、上下文与记忆、财报问答、可信度与评测四类。这里不再只是“术语 + 一句定义”，而是补充了财报场景意义和它在 Nanobot 里的对应位置。</p>
+          <p class="lead">内置 {len(GLOSSARY)} 个术语解释，覆盖 Agent Runtime、上下文与记忆、财报问答、可信度与评测四类。这里不再只是“术语 + 一句定义”，而是补充了财报场景意义和它在 Miniclaw 里的对应位置。</p>
           <div class="glossary-overview">{glossary_overview}</div>
           <div class="glossary-toolbar-row">
             <label class="search-field" for="glossarySearch">
@@ -4559,7 +4559,7 @@ def build_new_sections_html() -> str:
             <div class="glossary-help">先筛类别，再搜术语；选中文本后也可以直接点“解释”。</div>
           </div>
           <div class="glossary-filter-row" id="glossaryFilters">{glossary_filters}</div>
-          <p class="section-note">解释结构：术语类别、通俗解释、在财报问答里怎么理解、在 Nanobot 中对应哪一层。这样更适合拿来学习和展示，而不是只做一个零散名词表。</p>
+          <p class="section-note">解释结构：术语类别、通俗解释、在财报问答里怎么理解、在 Miniclaw 中对应哪一层。这样更适合拿来学习和展示，而不是只做一个零散名词表。</p>
           <div class="glossary-grid" id="glossaryGrid">{glossary_cards}</div>
         </section>
         """
@@ -4580,8 +4580,8 @@ def build_html(main_html: str) -> str:
         f"""
         <section class="hero">
           <div class="hero-copy">
-            <p class="hero-kicker">Nanobot Technical Report</p>
-            <h1>Nanobot 技术报告增强版：源码学习、面试问答与术语解释</h1>
+            <p class="hero-kicker">Miniclaw Technical Report</p>
+            <h1>Miniclaw 技术报告增强版：源码学习、面试问答与术语解释</h1>
             <p>在既有 light 版单页技术报告的基础上继续增强，保留源码讲解主线，同时把主场景明确收敛到“公司财报问答助手”：支持多轮追问季度变化、追踪管理层指引、解释表格数字，并用更合理的 Glossary 帮你理解 Agent 与财报术语。</p>
             <div class="pillbar">
               <span class="pill">源码主线保留</span>
@@ -4641,8 +4641,8 @@ def build_html(main_html: str) -> str:
               <p id="drawerScene"></p>
             </div>
             <div class="drawer-section">
-              <h4>在 Nanobot 中对应哪里</h4>
-              <p id="drawerNanobot"></p>
+              <h4>在 Miniclaw 中对应哪里</h4>
+              <p id="drawerMiniclaw"></p>
             </div>
             <div class="drawer-section">
               <h4>相关术语</h4>
@@ -4668,7 +4668,7 @@ def build_html(main_html: str) -> str:
         <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
-          <title>Nanobot 技术报告增强版：源码学习、面试问答与术语解释</title>
+          <title>Miniclaw 技术报告增强版：源码学习、面试问答与术语解释</title>
           <style>
         {STYLE}
           </style>
