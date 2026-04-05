@@ -37,6 +37,9 @@ class AgentDefaults(Base):
     )
     max_tokens: int = 8192
     context_window_tokens: int = 65_536
+    context_code_file_limit: int = Field(default=6, gt=0)
+    context_code_span_limit: int = Field(default=8, gt=0)
+    context_recent_file_window: int = Field(default=12, gt=0)
     temperature: float = 0.1
     max_tool_iterations: int = 40
     rag_top_k: int = 4
