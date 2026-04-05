@@ -7,7 +7,13 @@ import re
 from pathlib import Path
 from typing import Any
 
-from miniclaw.agent.working_set import ContextTelemetry, SelectedSpan, WorkingSet, render_working_set
+from miniclaw.agent.working_set import (
+    ContextTelemetry,
+    SelectedSpan,
+    WorkingSet,
+    render_reference_only_working_set,
+    render_working_set,
+)
 
 
 DEFAULT_RAG_INCLUDE_GLOBS = [
@@ -208,7 +214,7 @@ def _relative_workspace_path(workspace: Path, path: Path) -> str:
     try:
         return str(path.relative_to(workspace))
     except ValueError:
-        return path.name
+        return str(path)
 
 
 def _file_candidates(
@@ -580,7 +586,7 @@ def retrieve_workspace_selection(
         recent_paths=recent_paths,
         max_chars=max_chars,
     )
-    context = render_working_set(working_set, max_chars=max_chars)
+    context = render_reference_only_working_set(working_set, max_chars=max_chars)
     telemetry.rendered_chars = len(context)
     return context, telemetry
 

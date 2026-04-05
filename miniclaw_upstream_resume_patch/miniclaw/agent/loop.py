@@ -27,7 +27,7 @@ from miniclaw.agent.tools.registry import ToolRegistry
 from miniclaw.agent.tools.shell import ExecTool
 from miniclaw.agent.tools.spawn import SpawnTool
 from miniclaw.agent.tools.web import WebFetchTool, WebSearchTool
-from miniclaw.agent.working_set import WorkingSet, render_working_set
+from miniclaw.agent.working_set import WorkingSet, render_reference_only_working_set
 from miniclaw.bus.events import InboundMessage, OutboundMessage
 from miniclaw.command import CommandContext, CommandRouter, register_builtin_commands
 from miniclaw.bus.queue import MessageBus
@@ -246,7 +246,7 @@ class AgentLoop:
                 state_digest=[],
                 decision_memory=[],
             )
-            retrieval_context = render_working_set(retrieval_set, max_chars=self.rag_max_chars)
+            retrieval_context = render_reference_only_working_set(retrieval_set, max_chars=self.rag_max_chars)
             memory_sections = [
                 self._render_context_list("# State Digest", working_set.state_digest),
                 self._render_context_list("# Decision Memory", working_set.decision_memory),
