@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import json
 import re
 import os
@@ -14,8 +15,9 @@ from typing import TYPE_CHECKING, Any, Awaitable, Callable
 from loguru import logger
 
 from miniclaw.agent.context import ContextBuilder
+from miniclaw.agent.context_orchestrator import ContextOrchestrator
 from miniclaw.agent.memory import MemoryConsolidator
-from miniclaw.agent.retrieval import DEFAULT_RAG_INCLUDE_GLOBS, retrieve_workspace_context
+from miniclaw.agent.retrieval import DEFAULT_RAG_INCLUDE_GLOBS
 from miniclaw.agent.subagent import SubagentManager
 from miniclaw.agent.tools.cron import CronTool
 from miniclaw.agent.skills import BUILTIN_SKILLS_DIR
@@ -25,11 +27,13 @@ from miniclaw.agent.tools.registry import ToolRegistry
 from miniclaw.agent.tools.shell import ExecTool
 from miniclaw.agent.tools.spawn import SpawnTool
 from miniclaw.agent.tools.web import WebFetchTool, WebSearchTool
+from miniclaw.agent.working_set import WorkingSet, render_working_set
 from miniclaw.bus.events import InboundMessage, OutboundMessage
 from miniclaw.command import CommandContext, CommandRouter, register_builtin_commands
 from miniclaw.bus.queue import MessageBus
 from miniclaw.providers.base import LLMProvider
 from miniclaw.session.manager import Session, SessionManager
+from miniclaw.utils.helpers import estimate_prompt_tokens
 
 if TYPE_CHECKING:
     from miniclaw.config.schema import ChannelsConfig, ExecToolConfig, WebSearchConfig
@@ -70,6 +74,9 @@ class AgentLoop:
         memory_top_k: int = 4,
         rag_max_chars: int = 3_000,
         rag_include_globs: list[str] | None = None,
+        context_code_file_limit: int = 6,
+        context_code_span_limit: int = 8,
+        context_recent_file_window: int = 12,
     ):
         from miniclaw.config.schema import ExecToolConfig, WebSearchConfig
 
@@ -89,10 +96,14 @@ class AgentLoop:
         self.memory_top_k = memory_top_k
         self.rag_max_chars = rag_max_chars
         self.rag_include_globs = list(rag_include_globs or DEFAULT_RAG_INCLUDE_GLOBS)
+        self.context_code_file_limit = context_code_file_limit
+        self.context_code_span_limit = context_code_span_limit
+        self.context_recent_file_window = context_recent_file_window
         self._start_time = time.time()
         self._last_usage: dict[str, int] = {}
 
         self.context = ContextBuilder(workspace)
+        self.context_orchestrator = ContextOrchestrator(workspace, memory_store=self.context.memory)
         self.sessions = session_manager or SessionManager(workspace)
         self.tools = ToolRegistry()
         self.subagents = SubagentManager(
@@ -183,22 +194,112 @@ class AgentLoop:
                 if hasattr(tool, "set_context"):
                     tool.set_context(channel, chat_id, *([message_id] if name == "message" else []))
 
-    def _build_selective_context(self, query: str) -> tuple[str, str]:
-        """Build query-aware retrieval and layered-memory context for the current turn."""
-        memory_context = self.context.memory.build_layered_memory_context(
-            query,
-            memory_top_k=self.memory_top_k,
-            episode_top_k=self.memory_top_k,
-            max_chars=self.rag_max_chars,
+    @staticmethod
+    def _render_context_list(title: str, items: list[str]) -> str:
+        """Render a compact multi-line section for prompt assembly."""
+        clean_items = [item.strip() for item in items if isinstance(item, str) and item.strip()]
+        if not clean_items:
+            return ""
+
+        lines = [title]
+        for item in clean_items:
+            parts = item.splitlines()
+            lines.append(f"- {parts[0]}")
+            for part in parts[1:]:
+                lines.append(f"  {part}" if part else "  ")
+        return "\n".join(lines)
+
+    def _select_context_for_turn(
+        self,
+        query: str,
+        history: list[dict[str, Any]],
+    ) -> tuple[str | None, str | None, dict[str, Any]]:
+        """Route the turn through the orchestrator and return prompt strings plus metadata."""
+        history_window = history[-self.context_recent_file_window:] if self.context_recent_file_window > 0 else history
+        top_k = max(
+            1,
+            self.context_code_file_limit,
+            self.context_code_span_limit,
+            self.rag_top_k,
+            self.memory_top_k,
         )
-        retrieval_context = retrieve_workspace_context(
-            query=query,
-            workspace=self.workspace,
-            top_k=self.rag_top_k,
+        selection = self.context_orchestrator.select_context(
+            query,
+            history=history_window,
+            top_k=top_k,
             include_globs=self.rag_include_globs,
             max_chars=self.rag_max_chars,
         )
-        return memory_context, retrieval_context
+
+        mode = selection.telemetry.turn_mode
+        working_set = selection.working_set
+        retrieval_context: str | None = None
+        memory_context: str | None = None
+        selected_files: list[str] = []
+        selected_span_count = selection.telemetry.selected_span_count
+
+        if mode == "code":
+            retrieval_set = WorkingSet(
+                task_frame=working_set.task_frame,
+                active_files=working_set.active_files[: self.context_code_file_limit],
+                key_spans=working_set.key_spans[: self.context_code_span_limit],
+                state_digest=[],
+                decision_memory=[],
+            )
+            retrieval_context = render_working_set(retrieval_set, max_chars=self.rag_max_chars)
+            memory_sections = [
+                self._render_context_list("# State Digest", working_set.state_digest),
+                self._render_context_list("# Decision Memory", working_set.decision_memory),
+            ]
+            memory_context = "\n\n".join(section for section in memory_sections if section) or None
+            selected_files = list(retrieval_set.active_files)
+            selected_span_count = len(retrieval_set.key_spans)
+        else:
+            memory_context = self._render_context_list("# State Digest", working_set.state_digest) or None
+            retrieval_context = "\n\n".join(
+                item.strip()
+                for item in working_set.decision_memory
+                if isinstance(item, str) and item.strip()
+            ) or None
+
+        rendered_chars = len(memory_context or "") + len(retrieval_context or "")
+        telemetry = {
+            "turn_mode": mode,
+            "selected_file_count": len(selected_files) if mode == "code" else selection.telemetry.selected_file_count,
+            "selected_span_count": selected_span_count,
+            "state_digest_count": selection.telemetry.state_digest_count,
+            "decision_memory_count": selection.telemetry.decision_memory_count,
+            "rendered_chars": rendered_chars or selection.telemetry.rendered_chars,
+        }
+        context_meta: dict[str, Any] = {
+            "mode": mode,
+            "selected_files": selected_files,
+            "telemetry": telemetry,
+        }
+        if selection.dropped_categories:
+            context_meta["dropped_categories"] = list(selection.dropped_categories)
+        return memory_context, retrieval_context, context_meta
+
+    def _build_prompt_token_breakdown(
+        self,
+        *,
+        system_message: dict[str, Any] | None,
+        history: list[dict[str, Any]],
+        memory_context: str | None,
+        retrieval_context: str | None,
+        current_message: dict[str, Any],
+        all_messages: list[dict[str, Any]],
+    ) -> dict[str, int]:
+        """Estimate token contribution by prompt segment for explainability telemetry."""
+        tool_messages = [message for message in all_messages if message.get("role") == "tool"]
+        return {
+            "system": estimate_prompt_tokens([system_message]) if system_message else 0,
+            "history": estimate_prompt_tokens(history),
+            "memory": estimate_prompt_tokens([{"role": "system", "content": memory_context}]) if memory_context else 0,
+            "retrieval": estimate_prompt_tokens([{"role": "system", "content": retrieval_context}]) if retrieval_context else 0,
+            "current": estimate_prompt_tokens([current_message]),
+            "tool_output": estimate_prompt_tokens(tool_messages),
+        }
 
     @staticmethod
     def _strip_think(text: str | None) -> str | None:
@@ -471,7 +572,7 @@ class AgentLoop:
             self._set_tool_context(channel, chat_id, msg.metadata.get("message_id"))
             history = session.get_history(max_messages=0)
             current_role = "assistant" if msg.sender_id == "subagent" else "user"
-            memory_context, retrieval_context = self._build_selective_context(msg.content)
+            memory_context, retrieval_context, context_meta = self._select_context_for_turn(msg.content, history)
             messages = self.context.build_messages(
                 history=history,
                 current_message=msg.content, channel=channel, chat_id=chat_id,
@@ -480,15 +581,25 @@ class AgentLoop:
                 retrieval_context=retrieval_context,
                 include_full_memory=False,
             )
+            current_message_for_breakdown = copy.deepcopy(messages[-1])
             final_content, _, all_msgs = await self._run_agent_loop(
                 messages, channel=channel, chat_id=chat_id,
                 message_id=msg.metadata.get("message_id"),
+            )
+            context_meta["telemetry"]["prompt_tokens"] = self._build_prompt_token_breakdown(
+                system_message=messages[0] if messages and messages[0].get("role") == "system" else None,
+                history=history,
+                memory_context=memory_context,
+                retrieval_context=retrieval_context,
+                current_message=current_message_for_breakdown,
+                all_messages=all_msgs,
             )
             self._save_turn(session, all_msgs, 1 + len(history))
             self.sessions.save(session)
             self._schedule_background(self.memory_consolidator.maybe_consolidate_by_tokens(session))
             return OutboundMessage(channel=channel, chat_id=chat_id,
-                                  content=final_content or "Background task completed.")
+                                  content=final_content or "Background task completed.",
+                                  metadata={"_context": context_meta})
 
         preview = msg.content[:80] + "..." if len(msg.content) > 80 else msg.content
         logger.info("Processing message from {}:{}: {}", msg.channel, msg.sender_id, preview)
@@ -510,7 +621,7 @@ class AgentLoop:
                 message_tool.start_turn()
 
         history = session.get_history(max_messages=0)
-        memory_context, retrieval_context = self._build_selective_context(msg.content)
+        memory_context, retrieval_context, context_meta = self._select_context_for_turn(msg.content, history)
         initial_messages = self.context.build_messages(
             history=history,
             current_message=msg.content,
@@ -520,6 +631,7 @@ class AgentLoop:
             retrieval_context=retrieval_context,
             include_full_memory=False,
         )
+        current_message_for_breakdown = copy.deepcopy(initial_messages[-1])
 
         async def _bus_progress(content: str, *, tool_hint: bool = False) -> None:
             meta = dict(msg.metadata or {})
@@ -541,7 +653,16 @@ class AgentLoop:
         if final_content is None:
             final_content = "I've completed processing but have no response to give."
 
+        context_meta["telemetry"]["prompt_tokens"] = self._build_prompt_token_breakdown(
+            system_message=initial_messages[0] if initial_messages and initial_messages[0].get("role") == "system" else None,
+            history=history,
+            memory_context=memory_context,
+            retrieval_context=retrieval_context,
+            current_message=current_message_for_breakdown,
+            all_messages=all_msgs,
+        )
         self._save_turn(session, all_msgs, 1 + len(history))
+        session.metadata["last_context"] = context_meta
         self.sessions.save(session)
         self._schedule_background(self.memory_consolidator.maybe_consolidate_by_tokens(session))
 
@@ -554,6 +675,7 @@ class AgentLoop:
         meta = dict(msg.metadata or {})
         if on_stream is not None:
             meta["_streamed"] = True
+        meta["_context"] = context_meta
         return OutboundMessage(
             channel=msg.channel, chat_id=msg.chat_id, content=final_content,
             metadata=meta,
