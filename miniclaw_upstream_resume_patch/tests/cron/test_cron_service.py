@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from miniclaw.cron.service import CronService
+from miniclaw.cron.service import CronService, CronStoreCorruptionError
 from miniclaw.cron.types import CronSchedule
 
 
@@ -141,3 +141,18 @@ async def test_running_service_honors_external_disable(tmp_path) -> None:
         assert called == []
     finally:
         service.stop()
+
+
+@pytest.mark.asyncio
+async def test_start_preserves_corrupt_store_and_raises(tmp_path) -> None:
+    store_path = tmp_path / "cron" / "jobs.json"
+    store_path.parent.mkdir(parents=True, exist_ok=True)
+    store_path.write_text('{"jobs": [', encoding="utf-8")
+    original = store_path.read_text(encoding="utf-8")
+
+    service = CronService(store_path, on_job=lambda _: asyncio.sleep(0))
+
+    with pytest.raises(CronStoreCorruptionError):
+        await service.start()
+
+    assert store_path.read_text(encoding="utf-8") == original
