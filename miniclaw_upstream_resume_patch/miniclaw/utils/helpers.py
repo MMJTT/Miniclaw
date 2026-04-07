@@ -140,6 +140,10 @@ def estimate_prompt_tokens(
                         txt = part.get("text", "")
                         if txt:
                             parts.append(txt)
+                    else:
+                        parts.append(json.dumps(part, ensure_ascii=False))
+            elif content is not None:
+                parts.append(json.dumps(content, ensure_ascii=False))
 
             tc = msg.get("tool_calls")
             if tc:
@@ -232,6 +236,7 @@ def build_status_content(
     context_window_tokens: int,
     session_msg_count: int,
     context_tokens_estimate: int,
+    last_context: dict[str, Any] | None = None,
 ) -> str:
     """Build a human-readable runtime status snapshot."""
     uptime_s = int(time.time() - start_time)
@@ -246,14 +251,24 @@ def build_status_content(
     ctx_pct = int((context_tokens_estimate / ctx_total) * 100) if ctx_total > 0 else 0
     ctx_used_str = f"{context_tokens_estimate // 1000}k" if context_tokens_estimate >= 1000 else str(context_tokens_estimate)
     ctx_total_str = f"{ctx_total // 1024}k" if ctx_total > 0 else "n/a"
-    return "\n".join([
+    lines = [
         f"\U0001f408 miniclaw v{version}",
         f"\U0001f9e0 Model: {model}",
         f"\U0001f4ca Tokens: {last_in} in / {last_out} out",
         f"\U0001f4da Context: {ctx_used_str}/{ctx_total_str} ({ctx_pct}%)",
         f"\U0001f4ac Session: {session_msg_count} messages",
         f"\u23f1 Uptime: {uptime}",
-    ])
+    ]
+    if isinstance(last_context, dict):
+        mode = last_context.get("mode")
+        if isinstance(mode, str) and mode:
+            lines.append(f"\U0001f9ed Mode: {mode}")
+        selected_files = last_context.get("selected_files")
+        if isinstance(selected_files, list) and selected_files:
+            files = [str(path) for path in selected_files if isinstance(path, str) and path]
+            if files:
+                lines.append(f"\U0001f4c1 Files: {', '.join(files)}")
+    return "\n".join(lines)
 
 
 def sync_workspace_templates(workspace: Path, silent: bool = False) -> list[str]:

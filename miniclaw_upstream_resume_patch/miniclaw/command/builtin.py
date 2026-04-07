@@ -61,6 +61,7 @@ async def cmd_status(ctx: CommandContext) -> OutboundMessage:
             context_window_tokens=loop.context_window_tokens,
             session_msg_count=len(session.get_history(max_messages=0)),
             context_tokens_estimate=ctx_est,
+            last_context=session.metadata.get("last_context"),
         ),
         metadata={"render_as": "text"},
     )

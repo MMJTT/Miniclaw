@@ -553,6 +553,9 @@ def gateway(
         memory_top_k=config.agents.defaults.memory_top_k,
         rag_max_chars=config.agents.defaults.rag_max_chars,
         rag_include_globs=config.agents.defaults.rag_include_globs,
+        context_code_file_limit=config.agents.defaults.context_code_file_limit,
+        context_code_span_limit=config.agents.defaults.context_code_span_limit,
+        context_recent_file_window=config.agents.defaults.context_recent_file_window,
     )
 
     # Set cron callback (needs agent)
@@ -760,6 +763,9 @@ def agent(
         memory_top_k=config.agents.defaults.memory_top_k,
         rag_max_chars=config.agents.defaults.rag_max_chars,
         rag_include_globs=config.agents.defaults.rag_include_globs,
+        context_code_file_limit=config.agents.defaults.context_code_file_limit,
+        context_code_span_limit=config.agents.defaults.context_code_span_limit,
+        context_recent_file_window=config.agents.defaults.context_recent_file_window,
     )
 
     # Shared reference for progress callbacks

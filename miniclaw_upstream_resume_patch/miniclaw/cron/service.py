@@ -13,6 +13,10 @@ from loguru import logger
 from miniclaw.cron.types import CronJob, CronJobState, CronPayload, CronRunRecord, CronSchedule, CronStore
 
 
+class CronStoreCorruptionError(RuntimeError):
+    """Raised when the persisted cron store cannot be parsed safely."""
+
+
 def _now_ms() -> int:
     return int(time.time() * 1000)
 
@@ -132,7 +136,9 @@ class CronService:
                 self._store = CronStore(jobs=jobs)
             except Exception as e:
                 logger.warning("Failed to load cron store: {}", e)
-                self._store = CronStore()
+                raise CronStoreCorruptionError(
+                    f"cron store at {self.store_path} is corrupt and was left untouched"
+                ) from e
         else:
             self._store = CronStore()
 
@@ -195,10 +201,14 @@ class CronService:
     async def start(self) -> None:
         """Start the cron service."""
         self._running = True
-        self._load_store()
-        self._recompute_next_runs()
-        self._save_store()
-        self._arm_timer()
+        try:
+            self._load_store()
+            self._recompute_next_runs()
+            self._save_store()
+            self._arm_timer()
+        except CronStoreCorruptionError:
+            self._running = False
+            raise
         logger.info("Cron service started with {} jobs", len(self._store.jobs if self._store else []))
 
     def stop(self) -> None:

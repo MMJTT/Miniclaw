@@ -177,6 +177,32 @@ class TestRestartCommand:
         assert "Context: 1k/64k (1%)" in response.content
 
     @pytest.mark.asyncio
+    async def test_status_reports_last_context_mode_and_files(self):
+        loop, _bus = _make_loop()
+        session = MagicMock()
+        session.get_history.return_value = [{"role": "user"}]
+        session.metadata = {
+            "last_context": {
+                "mode": "code",
+                "selected_files": ["app/service.py", "tests/test_service.py"],
+                "telemetry": {"selected_file_count": 2},
+            }
+        }
+        loop.sessions.get_or_create.return_value = session
+        loop._last_usage = {"prompt_tokens": 1200, "completion_tokens": 34}
+        loop.memory_consolidator.estimate_session_prompt_tokens = MagicMock(
+            return_value=(0, "none")
+        )
+
+        response = await loop._process_message(
+            InboundMessage(channel="telegram", sender_id="u1", chat_id="c1", content="/status")
+        )
+
+        assert response is not None
+        assert "Mode: code" in response.content
+        assert "Files: app/service.py, tests/test_service.py" in response.content
+
+    @pytest.mark.asyncio
     async def test_process_direct_preserves_render_metadata(self):
         loop, _bus = _make_loop()
         session = MagicMock()
